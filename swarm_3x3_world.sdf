@@ -1,0 +1,4076 @@
+<?xml version="1.0" ?>
+<sdf version="1.9">
+<world name="swarm_3x3_world">
+    <scene><ambient>0.65 0.65 0.65 1</ambient><shadows>false</shadows></scene>
+    <physics name="4ms" type="ignored">
+    <max_step_size>0.004</max_step_size>
+    <real_time_factor>1.0</real_time_factor>
+    </physics>
+
+    <plugin filename="gz-sim-physics-system" name="gz::sim::systems::Physics"/>
+    <plugin filename="gz-sim-user-commands-system" name="gz::sim::systems::UserCommands"/>
+    <plugin filename="gz-sim-scene-broadcaster-system" name="gz::sim::systems::SceneBroadcaster"/>
+    <plugin filename="gz-sim-apply-link-wrench-system" name="gz::sim::systems::ApplyLinkWrench"/>
+    <plugin filename="gz-sim-sensors-system" name="gz::sim::systems::Sensors">
+    <render_engine>ogre2</render_engine>
+    </plugin>
+
+    <plugin filename="gz-sim-buoyancy-system" name="gz::sim::systems::Buoyancy">
+    <graded_buoyancy>
+        <default_density>1000</default_density>
+        <density_change>
+        <above_depth>0</above_depth>
+        <density>1</density>
+        </density_change>
+    </graded_buoyancy>
+    </plugin>
+
+    <light type="directional" name="sun">
+    <cast_shadows>false</cast_shadows>
+    <pose>0 0 22 0 0 0</pose>
+    <diffuse>0.92 0.92 0.92 1</diffuse>
+    <specular>0.2 0.2 0.2 1</specular>
+    <direction>-0.2 0.1 -0.95</direction>
+    </light>
+
+    <model name="pool_floor">
+    <static>true</static>
+    <pose>0 0 -2.0 0 0 0</pose>
+    <link name="floor_link">
+        <collision name="floor_collision"><geometry><box><size>24 24 0.1</size></box></geometry></collision>
+        <visual name="floor_visual">
+        <cast_shadows>false</cast_shadows>
+        <geometry><box><size>24 24 0.1</size></box></geometry>
+        <material><ambient>0.15 0.25 0.35 1</ambient><diffuse>0.15 0.25 0.35 1</diffuse></material>
+        </visual>
+    </link>
+    </model>
+
+    <model name="water_surface">
+    <static>true</static>
+    <pose>0 0 0 0 0 0</pose>
+    <link name="water_link">
+        <visual name="water_visual">
+        <cast_shadows>false</cast_shadows>
+        <geometry><box><size>24 24 0.01</size></box></geometry>
+        <material><ambient>0.05 0.45 0.75 0.42</ambient><diffuse>0.05 0.45 0.75 0.42</diffuse></material>
+        </visual>
+    </link>
+    </model>
+
+    <model name="pool_walls">
+      <static>true</static>
+      <link name="wall_north">
+        <pose>12.00 0.00 4.60 0 0 0</pose>
+        <collision name="wall_north_col"><geometry><box><size>0.15 24.00 13.20</size></box></geometry></collision>
+        <visual name="wall_north_vis">
+        <cast_shadows>false</cast_shadows>
+        <geometry><box><size>0.15 24.00 13.20</size></box></geometry>
+        <material><ambient>0.72 0.84 0.92 0.14</ambient><diffuse>0.72 0.84 0.92 0.14</diffuse></material>
+        </visual>
+    </link>
+      <link name="wall_south">
+        <pose>-12.00 0.00 4.60 0 0 0</pose>
+        <collision name="wall_south_col"><geometry><box><size>0.15 24.00 13.20</size></box></geometry></collision>
+        <visual name="wall_south_vis">
+        <cast_shadows>false</cast_shadows>
+        <geometry><box><size>0.15 24.00 13.20</size></box></geometry>
+        <material><ambient>0.72 0.84 0.92 0.14</ambient><diffuse>0.72 0.84 0.92 0.14</diffuse></material>
+        </visual>
+    </link>
+      <link name="wall_east">
+        <pose>0.00 12.00 4.60 0 0 0</pose>
+        <collision name="wall_east_col"><geometry><box><size>24.00 0.15 13.20</size></box></geometry></collision>
+        <visual name="wall_east_vis">
+        <cast_shadows>false</cast_shadows>
+        <geometry><box><size>24.00 0.15 13.20</size></box></geometry>
+        <material><ambient>0.72 0.84 0.92 0.14</ambient><diffuse>0.72 0.84 0.92 0.14</diffuse></material>
+        </visual>
+    </link>
+      <link name="wall_west">
+        <pose>0.00 -12.00 4.60 0 0 0</pose>
+        <collision name="wall_west_col"><geometry><box><size>24.00 0.15 13.20</size></box></geometry></collision>
+        <visual name="wall_west_vis">
+        <cast_shadows>false</cast_shadows>
+        <geometry><box><size>24.00 0.15 13.20</size></box></geometry>
+        <material><ambient>0.72 0.84 0.92 0.14</ambient><diffuse>0.72 0.84 0.92 0.14</diffuse></material>
+        </visual>
+    </link>
+    </model>
+
+    <model name="mocap_camera_top">
+    <static>true</static>
+    <pose>0 0 10.5 0 1.5708 0</pose>
+    <link name="camera_link">
+        <visual name="camera_housing_vis">
+        <cast_shadows>false</cast_shadows>
+        <geometry><box><size>0.24 0.24 0.24</size></box></geometry>
+        <material><ambient>0.12 0.12 0.14 1</ambient><diffuse>0.12 0.12 0.14 1</diffuse></material>
+        </visual>
+        <sensor name="mocap_top_cam" type="camera">
+        <always_on>true</always_on>
+        <update_rate>10</update_rate>
+        <visualize>false</visualize>
+        <topic>/mocap/cam_top/image</topic>
+        <camera>
+            <horizontal_fov>1.5708</horizontal_fov>
+            <image><width>1600</width><height>1600</height><format>R8G8B8</format></image>
+            <clip><near>0.1</near><far>30.0</far></clip>
+            <camera_info_topic>/mocap/cam_top/camera_info</camera_info_topic>
+        </camera>
+        </sensor>
+    </link>
+    </model>
+
+    <model name="usv_0">
+    <pose>2.601 0.892 0.02 0 0 -0.7520</pose>
+    <link name="base_link">
+        <inertial>
+        <pose>0 0 -0.18 0 0 0</pose>
+        <mass>12.0</mass>
+        <inertia>
+            <ixx>0.80</ixx><iyy>0.80</iyy><izz>0.90</izz>
+            <ixy>0</ixy><ixz>0</ixz><iyz>0</iyz>
+        </inertia>
+        </inertial>
+        <collision name="u0_col_bl">
+        <pose>-0.150 -0.150 0 0 0 0</pose>
+        <geometry><box><size>0.30 0.30 0.14</size></box></geometry>
+        <surface>
+            <friction><ode><mu>0.25</mu><mu2>0.25</mu2></ode></friction>
+            <bounce><restitution_coefficient>0.02</restitution_coefficient></bounce>
+        </surface>
+        </collision>
+        <collision name="u0_col_br">
+        <pose>-0.150 0.150 0 0 0 0</pose>
+        <geometry><box><size>0.30 0.30 0.14</size></box></geometry>
+        <surface>
+            <friction><ode><mu>0.25</mu><mu2>0.25</mu2></ode></friction>
+            <bounce><restitution_coefficient>0.02</restitution_coefficient></bounce>
+        </surface>
+        </collision>
+        <collision name="u0_col_fl">
+        <pose>0.150 -0.150 0 0 0 0</pose>
+        <geometry><box><size>0.30 0.30 0.14</size></box></geometry>
+        <surface>
+            <friction><ode><mu>0.25</mu><mu2>0.25</mu2></ode></friction>
+            <bounce><restitution_coefficient>0.02</restitution_coefficient></bounce>
+        </surface>
+        </collision>
+        <collision name="u0_col_fr">
+        <pose>0.150 0.150 0 0 0 0</pose>
+        <geometry><box><size>0.30 0.30 0.14</size></box></geometry>
+        <surface>
+            <friction><ode><mu>0.25</mu><mu2>0.25</mu2></ode></friction>
+            <bounce><restitution_coefficient>0.02</restitution_coefficient></bounce>
+        </surface>
+        </collision>
+        <visual name="u0_hull_vis">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.30352 0.33358 -0.28834 1.5707963 0 0</pose>
+        <geometry>
+            <mesh>
+            <uri>file:///home/pentsinh/usv_demo/swam/Boat_FloatForm_v9_light.STL</uri>
+            <scale>0.0026132 0.0026132 0.0026132</scale>
+            </mesh>
+        </geometry>
+        <material><ambient>0.86 0.42 0.10 1</ambient><diffuse>0.86 0.42 0.10 1</diffuse></material>
+        </visual>
+        <visual name="u0_mag_px_l">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.302 0.160 0.010 0 0 0</pose>
+        <geometry><box><size>0.012 0.060 0.045</size></box></geometry>
+        <material><ambient>0.80 0.12 0.14 1</ambient><diffuse>0.80 0.12 0.14 1</diffuse></material>
+        </visual>
+        <visual name="u0_mag_px_r">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.302 -0.160 0.010 0 0 0</pose>
+        <geometry><box><size>0.012 0.060 0.045</size></box></geometry>
+        <material><ambient>0.80 0.12 0.14 1</ambient><diffuse>0.80 0.12 0.14 1</diffuse></material>
+        </visual>
+        <visual name="u0_mag_nx_l">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.302 0.160 0.010 0 0 0</pose>
+        <geometry><box><size>0.012 0.060 0.045</size></box></geometry>
+        <material><ambient>0.80 0.12 0.14 1</ambient><diffuse>0.80 0.12 0.14 1</diffuse></material>
+        </visual>
+        <visual name="u0_mag_nx_r">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.302 -0.160 0.010 0 0 0</pose>
+        <geometry><box><size>0.012 0.060 0.045</size></box></geometry>
+        <material><ambient>0.80 0.12 0.14 1</ambient><diffuse>0.80 0.12 0.14 1</diffuse></material>
+        </visual>
+        <visual name="u0_mag_py_f">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.160 0.302 0.010 0 0 0</pose>
+        <geometry><box><size>0.060 0.012 0.045</size></box></geometry>
+        <material><ambient>0.80 0.12 0.14 1</ambient><diffuse>0.80 0.12 0.14 1</diffuse></material>
+        </visual>
+        <visual name="u0_mag_py_b">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.160 0.302 0.010 0 0 0</pose>
+        <geometry><box><size>0.060 0.012 0.045</size></box></geometry>
+        <material><ambient>0.80 0.12 0.14 1</ambient><diffuse>0.80 0.12 0.14 1</diffuse></material>
+        </visual>
+        <visual name="u0_mag_ny_f">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.160 -0.302 0.010 0 0 0</pose>
+        <geometry><box><size>0.060 0.012 0.045</size></box></geometry>
+        <material><ambient>0.80 0.12 0.14 1</ambient><diffuse>0.80 0.12 0.14 1</diffuse></material>
+        </visual>
+        <visual name="u0_mag_ny_b">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.160 -0.302 0.010 0 0 0</pose>
+        <geometry><box><size>0.060 0.012 0.045</size></box></geometry>
+        <material><ambient>0.80 0.12 0.14 1</ambient><diffuse>0.80 0.12 0.14 1</diffuse></material>
+        </visual>
+        <visual name="u0_post_0">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.230 0.230 0.1340 0 0 0</pose>
+        <geometry><cylinder><radius>0.010</radius><length>0.1280</length></cylinder></geometry>
+        <material><ambient>0.25 0.27 0.30 1</ambient><diffuse>0.25 0.27 0.30 1</diffuse></material>
+        </visual>
+        <visual name="u0_post_1">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.230 -0.230 0.1340 0 0 0</pose>
+        <geometry><cylinder><radius>0.010</radius><length>0.1280</length></cylinder></geometry>
+        <material><ambient>0.25 0.27 0.30 1</ambient><diffuse>0.25 0.27 0.30 1</diffuse></material>
+        </visual>
+        <visual name="u0_post_2">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.230 -0.230 0.1340 0 0 0</pose>
+        <geometry><cylinder><radius>0.010</radius><length>0.1280</length></cylinder></geometry>
+        <material><ambient>0.25 0.27 0.30 1</ambient><diffuse>0.25 0.27 0.30 1</diffuse></material>
+        </visual>
+        <visual name="u0_post_3">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.230 0.230 0.1340 0 0 0</pose>
+        <geometry><cylinder><radius>0.010</radius><length>0.1280</length></cylinder></geometry>
+        <material><ambient>0.25 0.27 0.30 1</ambient><diffuse>0.25 0.27 0.30 1</diffuse></material>
+        </visual>
+        <visual name="u0_marker_bg">
+        <cast_shadows>false</cast_shadows>
+        <pose>0 0 0.1980 0 0 0</pose>
+        <geometry><box><size>0.5400 0.5400 0.004</size></box></geometry>
+        <material><ambient>0.96 0.96 0.96 1</ambient><diffuse>0.96 0.96 0.96 1</diffuse></material>
+        </visual>
+        <visual name="u0_m0_0">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.1917 0.1917 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u0_m0_1">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.1917 0.1150 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u0_m0_2">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.1917 0.0383 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u0_m0_3">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.1917 -0.0383 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u0_m0_4">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.1917 -0.1150 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u0_m0_5">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.1917 -0.1917 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u0_m0_6">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.1150 0.1917 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u0_m0_7">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.1150 0.0383 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u0_m0_8">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.1150 -0.1917 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u0_m0_9">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.0383 0.1917 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u0_m0_10">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.0383 0.1150 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u0_m0_11">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.0383 -0.0383 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u0_m0_12">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.0383 -0.1917 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u0_m0_13">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.0383 0.1917 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u0_m0_14">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.0383 0.1150 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u0_m0_15">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.0383 0.0383 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u0_m0_16">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.0383 -0.1917 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u0_m0_17">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.1150 0.1917 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u0_m0_18">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.1150 0.1150 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u0_m0_19">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.1150 0.0383 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u0_m0_20">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.1150 -0.1150 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u0_m0_21">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.1150 -0.1917 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u0_m0_22">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.1917 0.1917 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u0_m0_23">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.1917 0.1150 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u0_m0_24">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.1917 0.0383 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u0_m0_25">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.1917 -0.0383 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u0_m0_26">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.1917 -0.1150 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u0_m0_27">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.1917 -0.1917 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+    </link>
+      <link name="u0_thr_left_link">
+        <pose>0.000 0.180 -0.090 0 0 0</pose>
+        <inertial>
+        <mass>0.08</mass>
+        <inertia><ixx>0.0002</ixx><iyy>0.0002</iyy><izz>0.0002</izz></inertia>
+        </inertial>
+        <visual name="u0_thr_left_link_vis">
+        <cast_shadows>false</cast_shadows>
+        <pose>0 0 0 0 1.5708 0</pose>
+        <geometry><cylinder><radius>0.026</radius><length>0.06</length></cylinder></geometry>
+        <material><ambient>0.12 0.12 0.14 1</ambient><diffuse>0.12 0.12 0.14 1</diffuse></material>
+        </visual>
+    </link>
+    <joint name="u0_thr_left_joint" type="revolute">
+        <parent>base_link</parent>
+        <child>u0_thr_left_link</child>
+        <axis>
+        <xyz>1 0 0</xyz>
+        <limit><lower>-1e16</lower><upper>1e16</upper></limit>
+        </axis>
+    </joint>
+      <link name="u0_thr_right_link">
+        <pose>0.000 -0.180 -0.090 0 0 0</pose>
+        <inertial>
+        <mass>0.08</mass>
+        <inertia><ixx>0.0002</ixx><iyy>0.0002</iyy><izz>0.0002</izz></inertia>
+        </inertial>
+        <visual name="u0_thr_right_link_vis">
+        <cast_shadows>false</cast_shadows>
+        <pose>0 0 0 0 1.5708 0</pose>
+        <geometry><cylinder><radius>0.026</radius><length>0.06</length></cylinder></geometry>
+        <material><ambient>0.12 0.12 0.14 1</ambient><diffuse>0.12 0.12 0.14 1</diffuse></material>
+        </visual>
+    </link>
+    <joint name="u0_thr_right_joint" type="revolute">
+        <parent>base_link</parent>
+        <child>u0_thr_right_link</child>
+        <axis>
+        <xyz>1 0 0</xyz>
+        <limit><lower>-1e16</lower><upper>1e16</upper></limit>
+        </axis>
+    </joint>
+      <link name="u0_thr_front_link">
+        <pose>0.180 0.000 -0.090 0 0 0</pose>
+        <inertial>
+        <mass>0.08</mass>
+        <inertia><ixx>0.0002</ixx><iyy>0.0002</iyy><izz>0.0002</izz></inertia>
+        </inertial>
+        <visual name="u0_thr_front_link_vis">
+        <cast_shadows>false</cast_shadows>
+        <pose>0 0 0 1.5708 0 0</pose>
+        <geometry><cylinder><radius>0.026</radius><length>0.06</length></cylinder></geometry>
+        <material><ambient>0.12 0.12 0.14 1</ambient><diffuse>0.12 0.12 0.14 1</diffuse></material>
+        </visual>
+    </link>
+    <joint name="u0_thr_front_joint" type="revolute">
+        <parent>base_link</parent>
+        <child>u0_thr_front_link</child>
+        <axis>
+        <xyz>0 1 0</xyz>
+        <limit><lower>-1e16</lower><upper>1e16</upper></limit>
+        </axis>
+    </joint>
+      <link name="u0_thr_rear_link">
+        <pose>-0.180 0.000 -0.090 0 0 0</pose>
+        <inertial>
+        <mass>0.08</mass>
+        <inertia><ixx>0.0002</ixx><iyy>0.0002</iyy><izz>0.0002</izz></inertia>
+        </inertial>
+        <visual name="u0_thr_rear_link_vis">
+        <cast_shadows>false</cast_shadows>
+        <pose>0 0 0 1.5708 0 0</pose>
+        <geometry><cylinder><radius>0.026</radius><length>0.06</length></cylinder></geometry>
+        <material><ambient>0.12 0.12 0.14 1</ambient><diffuse>0.12 0.12 0.14 1</diffuse></material>
+        </visual>
+    </link>
+    <joint name="u0_thr_rear_joint" type="revolute">
+        <parent>base_link</parent>
+        <child>u0_thr_rear_link</child>
+        <axis>
+        <xyz>0 1 0</xyz>
+        <limit><lower>-1e16</lower><upper>1e16</upper></limit>
+        </axis>
+    </joint>
+    <plugin filename="gz-sim-hydrodynamics-system"
+            name="gz::sim::systems::Hydrodynamics">
+        <link_name>base_link</link_name>
+        <xU>-10.0</xU><yV>-10.0</yV><zW>-40.0</zW>
+        <kP>-22.0</kP><mQ>-22.0</mQ><nR>-5.5</nR>
+        <xUabsU>-8.0</xUabsU><yVabsV>-8.0</yVabsV><zWabsW>-30.0</zWabsW>
+        <kPabsP>-15.0</kPabsP><mQabsQ>-15.0</mQabsQ><nRabsR>-4.0</nRabsR>
+    </plugin>
+      <plugin filename="gz-sim-thruster-system"
+            name="gz::sim::systems::Thruster">
+        <namespace>swarm</namespace>
+        <joint_name>u0_thr_left_joint</joint_name>
+        <topic>usv_0/thruster_left</topic>
+        <use_angvel_cmd>false</use_angvel_cmd>
+        <velocity_control>true</velocity_control>
+        <fluid_density>1000</fluid_density>
+        <propeller_diameter>0.08</propeller_diameter>
+    </plugin>
+      <plugin filename="gz-sim-thruster-system"
+            name="gz::sim::systems::Thruster">
+        <namespace>swarm</namespace>
+        <joint_name>u0_thr_right_joint</joint_name>
+        <topic>usv_0/thruster_right</topic>
+        <use_angvel_cmd>false</use_angvel_cmd>
+        <velocity_control>true</velocity_control>
+        <fluid_density>1000</fluid_density>
+        <propeller_diameter>0.08</propeller_diameter>
+    </plugin>
+      <plugin filename="gz-sim-thruster-system"
+            name="gz::sim::systems::Thruster">
+        <namespace>swarm</namespace>
+        <joint_name>u0_thr_front_joint</joint_name>
+        <topic>usv_0/thruster_front</topic>
+        <use_angvel_cmd>false</use_angvel_cmd>
+        <velocity_control>true</velocity_control>
+        <fluid_density>1000</fluid_density>
+        <propeller_diameter>0.08</propeller_diameter>
+    </plugin>
+      <plugin filename="gz-sim-thruster-system"
+            name="gz::sim::systems::Thruster">
+        <namespace>swarm</namespace>
+        <joint_name>u0_thr_rear_joint</joint_name>
+        <topic>usv_0/thruster_rear</topic>
+        <use_angvel_cmd>false</use_angvel_cmd>
+        <velocity_control>true</velocity_control>
+        <fluid_density>1000</fluid_density>
+        <propeller_diameter>0.08</propeller_diameter>
+    </plugin>
+    <plugin filename="gz-sim-odometry-publisher-system"
+            name="gz::sim::systems::OdometryPublisher">
+        <odom_frame>world</odom_frame>
+        <robot_base_frame>usv_0/base_link</robot_base_frame>
+        <odom_topic>/swarm/usv_0/gt_odom</odom_topic>
+        <odom_publish_frequency>50</odom_publish_frequency>
+        <dimensions>3</dimensions>
+    </plugin>
+    </model>
+
+    <model name="usv_1">
+    <pose>0.648 5.400 0.02 0 0 -0.5401</pose>
+    <link name="base_link">
+        <inertial>
+        <pose>0 0 -0.18 0 0 0</pose>
+        <mass>12.0</mass>
+        <inertia>
+            <ixx>0.80</ixx><iyy>0.80</iyy><izz>0.90</izz>
+            <ixy>0</ixy><ixz>0</ixz><iyz>0</iyz>
+        </inertia>
+        </inertial>
+        <collision name="u1_col_bl">
+        <pose>-0.150 -0.150 0 0 0 0</pose>
+        <geometry><box><size>0.30 0.30 0.14</size></box></geometry>
+        <surface>
+            <friction><ode><mu>0.25</mu><mu2>0.25</mu2></ode></friction>
+            <bounce><restitution_coefficient>0.02</restitution_coefficient></bounce>
+        </surface>
+        </collision>
+        <collision name="u1_col_br">
+        <pose>-0.150 0.150 0 0 0 0</pose>
+        <geometry><box><size>0.30 0.30 0.14</size></box></geometry>
+        <surface>
+            <friction><ode><mu>0.25</mu><mu2>0.25</mu2></ode></friction>
+            <bounce><restitution_coefficient>0.02</restitution_coefficient></bounce>
+        </surface>
+        </collision>
+        <collision name="u1_col_fl">
+        <pose>0.150 -0.150 0 0 0 0</pose>
+        <geometry><box><size>0.30 0.30 0.14</size></box></geometry>
+        <surface>
+            <friction><ode><mu>0.25</mu><mu2>0.25</mu2></ode></friction>
+            <bounce><restitution_coefficient>0.02</restitution_coefficient></bounce>
+        </surface>
+        </collision>
+        <collision name="u1_col_fr">
+        <pose>0.150 0.150 0 0 0 0</pose>
+        <geometry><box><size>0.30 0.30 0.14</size></box></geometry>
+        <surface>
+            <friction><ode><mu>0.25</mu><mu2>0.25</mu2></ode></friction>
+            <bounce><restitution_coefficient>0.02</restitution_coefficient></bounce>
+        </surface>
+        </collision>
+        <visual name="u1_hull_vis">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.30352 0.33358 -0.28834 1.5707963 0 0</pose>
+        <geometry>
+            <mesh>
+            <uri>file:///home/pentsinh/usv_demo/swam/Boat_FloatForm_v9_light.STL</uri>
+            <scale>0.0026132 0.0026132 0.0026132</scale>
+            </mesh>
+        </geometry>
+        <material><ambient>0.20 0.52 0.80 1</ambient><diffuse>0.20 0.52 0.80 1</diffuse></material>
+        </visual>
+        <visual name="u1_mag_px_l">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.302 0.160 0.010 0 0 0</pose>
+        <geometry><box><size>0.012 0.060 0.045</size></box></geometry>
+        <material><ambient>0.80 0.12 0.14 1</ambient><diffuse>0.80 0.12 0.14 1</diffuse></material>
+        </visual>
+        <visual name="u1_mag_px_r">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.302 -0.160 0.010 0 0 0</pose>
+        <geometry><box><size>0.012 0.060 0.045</size></box></geometry>
+        <material><ambient>0.80 0.12 0.14 1</ambient><diffuse>0.80 0.12 0.14 1</diffuse></material>
+        </visual>
+        <visual name="u1_mag_nx_l">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.302 0.160 0.010 0 0 0</pose>
+        <geometry><box><size>0.012 0.060 0.045</size></box></geometry>
+        <material><ambient>0.80 0.12 0.14 1</ambient><diffuse>0.80 0.12 0.14 1</diffuse></material>
+        </visual>
+        <visual name="u1_mag_nx_r">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.302 -0.160 0.010 0 0 0</pose>
+        <geometry><box><size>0.012 0.060 0.045</size></box></geometry>
+        <material><ambient>0.80 0.12 0.14 1</ambient><diffuse>0.80 0.12 0.14 1</diffuse></material>
+        </visual>
+        <visual name="u1_mag_py_f">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.160 0.302 0.010 0 0 0</pose>
+        <geometry><box><size>0.060 0.012 0.045</size></box></geometry>
+        <material><ambient>0.80 0.12 0.14 1</ambient><diffuse>0.80 0.12 0.14 1</diffuse></material>
+        </visual>
+        <visual name="u1_mag_py_b">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.160 0.302 0.010 0 0 0</pose>
+        <geometry><box><size>0.060 0.012 0.045</size></box></geometry>
+        <material><ambient>0.80 0.12 0.14 1</ambient><diffuse>0.80 0.12 0.14 1</diffuse></material>
+        </visual>
+        <visual name="u1_mag_ny_f">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.160 -0.302 0.010 0 0 0</pose>
+        <geometry><box><size>0.060 0.012 0.045</size></box></geometry>
+        <material><ambient>0.80 0.12 0.14 1</ambient><diffuse>0.80 0.12 0.14 1</diffuse></material>
+        </visual>
+        <visual name="u1_mag_ny_b">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.160 -0.302 0.010 0 0 0</pose>
+        <geometry><box><size>0.060 0.012 0.045</size></box></geometry>
+        <material><ambient>0.80 0.12 0.14 1</ambient><diffuse>0.80 0.12 0.14 1</diffuse></material>
+        </visual>
+        <visual name="u1_post_0">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.230 0.230 0.1340 0 0 0</pose>
+        <geometry><cylinder><radius>0.010</radius><length>0.1280</length></cylinder></geometry>
+        <material><ambient>0.25 0.27 0.30 1</ambient><diffuse>0.25 0.27 0.30 1</diffuse></material>
+        </visual>
+        <visual name="u1_post_1">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.230 -0.230 0.1340 0 0 0</pose>
+        <geometry><cylinder><radius>0.010</radius><length>0.1280</length></cylinder></geometry>
+        <material><ambient>0.25 0.27 0.30 1</ambient><diffuse>0.25 0.27 0.30 1</diffuse></material>
+        </visual>
+        <visual name="u1_post_2">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.230 -0.230 0.1340 0 0 0</pose>
+        <geometry><cylinder><radius>0.010</radius><length>0.1280</length></cylinder></geometry>
+        <material><ambient>0.25 0.27 0.30 1</ambient><diffuse>0.25 0.27 0.30 1</diffuse></material>
+        </visual>
+        <visual name="u1_post_3">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.230 0.230 0.1340 0 0 0</pose>
+        <geometry><cylinder><radius>0.010</radius><length>0.1280</length></cylinder></geometry>
+        <material><ambient>0.25 0.27 0.30 1</ambient><diffuse>0.25 0.27 0.30 1</diffuse></material>
+        </visual>
+        <visual name="u1_marker_bg">
+        <cast_shadows>false</cast_shadows>
+        <pose>0 0 0.1980 0 0 0</pose>
+        <geometry><box><size>0.5400 0.5400 0.004</size></box></geometry>
+        <material><ambient>0.96 0.96 0.96 1</ambient><diffuse>0.96 0.96 0.96 1</diffuse></material>
+        </visual>
+        <visual name="u1_m1_0">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.1917 0.1917 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u1_m1_1">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.1917 0.1150 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u1_m1_2">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.1917 0.0383 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u1_m1_3">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.1917 -0.0383 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u1_m1_4">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.1917 -0.1150 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u1_m1_5">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.1917 -0.1917 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u1_m1_6">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.1150 0.1917 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u1_m1_7">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.1150 0.1150 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u1_m1_8">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.1150 0.0383 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u1_m1_9">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.1150 -0.0383 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u1_m1_10">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.1150 -0.1150 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u1_m1_11">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.1150 -0.1917 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u1_m1_12">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.0383 0.1917 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u1_m1_13">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.0383 -0.1917 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u1_m1_14">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.0383 0.1917 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u1_m1_15">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.0383 0.0383 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u1_m1_16">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.0383 -0.0383 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u1_m1_17">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.0383 -0.1917 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u1_m1_18">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.1150 0.1917 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u1_m1_19">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.1150 0.0383 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u1_m1_20">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.1150 -0.1150 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u1_m1_21">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.1150 -0.1917 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u1_m1_22">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.1917 0.1917 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u1_m1_23">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.1917 0.1150 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u1_m1_24">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.1917 0.0383 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u1_m1_25">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.1917 -0.0383 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u1_m1_26">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.1917 -0.1150 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u1_m1_27">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.1917 -0.1917 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+    </link>
+      <link name="u1_thr_left_link">
+        <pose>0.000 0.180 -0.090 0 0 0</pose>
+        <inertial>
+        <mass>0.08</mass>
+        <inertia><ixx>0.0002</ixx><iyy>0.0002</iyy><izz>0.0002</izz></inertia>
+        </inertial>
+        <visual name="u1_thr_left_link_vis">
+        <cast_shadows>false</cast_shadows>
+        <pose>0 0 0 0 1.5708 0</pose>
+        <geometry><cylinder><radius>0.026</radius><length>0.06</length></cylinder></geometry>
+        <material><ambient>0.12 0.12 0.14 1</ambient><diffuse>0.12 0.12 0.14 1</diffuse></material>
+        </visual>
+    </link>
+    <joint name="u1_thr_left_joint" type="revolute">
+        <parent>base_link</parent>
+        <child>u1_thr_left_link</child>
+        <axis>
+        <xyz>1 0 0</xyz>
+        <limit><lower>-1e16</lower><upper>1e16</upper></limit>
+        </axis>
+    </joint>
+      <link name="u1_thr_right_link">
+        <pose>0.000 -0.180 -0.090 0 0 0</pose>
+        <inertial>
+        <mass>0.08</mass>
+        <inertia><ixx>0.0002</ixx><iyy>0.0002</iyy><izz>0.0002</izz></inertia>
+        </inertial>
+        <visual name="u1_thr_right_link_vis">
+        <cast_shadows>false</cast_shadows>
+        <pose>0 0 0 0 1.5708 0</pose>
+        <geometry><cylinder><radius>0.026</radius><length>0.06</length></cylinder></geometry>
+        <material><ambient>0.12 0.12 0.14 1</ambient><diffuse>0.12 0.12 0.14 1</diffuse></material>
+        </visual>
+    </link>
+    <joint name="u1_thr_right_joint" type="revolute">
+        <parent>base_link</parent>
+        <child>u1_thr_right_link</child>
+        <axis>
+        <xyz>1 0 0</xyz>
+        <limit><lower>-1e16</lower><upper>1e16</upper></limit>
+        </axis>
+    </joint>
+      <link name="u1_thr_front_link">
+        <pose>0.180 0.000 -0.090 0 0 0</pose>
+        <inertial>
+        <mass>0.08</mass>
+        <inertia><ixx>0.0002</ixx><iyy>0.0002</iyy><izz>0.0002</izz></inertia>
+        </inertial>
+        <visual name="u1_thr_front_link_vis">
+        <cast_shadows>false</cast_shadows>
+        <pose>0 0 0 1.5708 0 0</pose>
+        <geometry><cylinder><radius>0.026</radius><length>0.06</length></cylinder></geometry>
+        <material><ambient>0.12 0.12 0.14 1</ambient><diffuse>0.12 0.12 0.14 1</diffuse></material>
+        </visual>
+    </link>
+    <joint name="u1_thr_front_joint" type="revolute">
+        <parent>base_link</parent>
+        <child>u1_thr_front_link</child>
+        <axis>
+        <xyz>0 1 0</xyz>
+        <limit><lower>-1e16</lower><upper>1e16</upper></limit>
+        </axis>
+    </joint>
+      <link name="u1_thr_rear_link">
+        <pose>-0.180 0.000 -0.090 0 0 0</pose>
+        <inertial>
+        <mass>0.08</mass>
+        <inertia><ixx>0.0002</ixx><iyy>0.0002</iyy><izz>0.0002</izz></inertia>
+        </inertial>
+        <visual name="u1_thr_rear_link_vis">
+        <cast_shadows>false</cast_shadows>
+        <pose>0 0 0 1.5708 0 0</pose>
+        <geometry><cylinder><radius>0.026</radius><length>0.06</length></cylinder></geometry>
+        <material><ambient>0.12 0.12 0.14 1</ambient><diffuse>0.12 0.12 0.14 1</diffuse></material>
+        </visual>
+    </link>
+    <joint name="u1_thr_rear_joint" type="revolute">
+        <parent>base_link</parent>
+        <child>u1_thr_rear_link</child>
+        <axis>
+        <xyz>0 1 0</xyz>
+        <limit><lower>-1e16</lower><upper>1e16</upper></limit>
+        </axis>
+    </joint>
+    <plugin filename="gz-sim-hydrodynamics-system"
+            name="gz::sim::systems::Hydrodynamics">
+        <link_name>base_link</link_name>
+        <xU>-10.0</xU><yV>-10.0</yV><zW>-40.0</zW>
+        <kP>-22.0</kP><mQ>-22.0</mQ><nR>-5.5</nR>
+        <xUabsU>-8.0</xUabsU><yVabsV>-8.0</yVabsV><zWabsW>-30.0</zWabsW>
+        <kPabsP>-15.0</kPabsP><mQabsQ>-15.0</mQabsQ><nRabsR>-4.0</nRabsR>
+    </plugin>
+      <plugin filename="gz-sim-thruster-system"
+            name="gz::sim::systems::Thruster">
+        <namespace>swarm</namespace>
+        <joint_name>u1_thr_left_joint</joint_name>
+        <topic>usv_1/thruster_left</topic>
+        <use_angvel_cmd>false</use_angvel_cmd>
+        <velocity_control>true</velocity_control>
+        <fluid_density>1000</fluid_density>
+        <propeller_diameter>0.08</propeller_diameter>
+    </plugin>
+      <plugin filename="gz-sim-thruster-system"
+            name="gz::sim::systems::Thruster">
+        <namespace>swarm</namespace>
+        <joint_name>u1_thr_right_joint</joint_name>
+        <topic>usv_1/thruster_right</topic>
+        <use_angvel_cmd>false</use_angvel_cmd>
+        <velocity_control>true</velocity_control>
+        <fluid_density>1000</fluid_density>
+        <propeller_diameter>0.08</propeller_diameter>
+    </plugin>
+      <plugin filename="gz-sim-thruster-system"
+            name="gz::sim::systems::Thruster">
+        <namespace>swarm</namespace>
+        <joint_name>u1_thr_front_joint</joint_name>
+        <topic>usv_1/thruster_front</topic>
+        <use_angvel_cmd>false</use_angvel_cmd>
+        <velocity_control>true</velocity_control>
+        <fluid_density>1000</fluid_density>
+        <propeller_diameter>0.08</propeller_diameter>
+    </plugin>
+      <plugin filename="gz-sim-thruster-system"
+            name="gz::sim::systems::Thruster">
+        <namespace>swarm</namespace>
+        <joint_name>u1_thr_rear_joint</joint_name>
+        <topic>usv_1/thruster_rear</topic>
+        <use_angvel_cmd>false</use_angvel_cmd>
+        <velocity_control>true</velocity_control>
+        <fluid_density>1000</fluid_density>
+        <propeller_diameter>0.08</propeller_diameter>
+    </plugin>
+    <plugin filename="gz-sim-odometry-publisher-system"
+            name="gz::sim::systems::OdometryPublisher">
+        <odom_frame>world</odom_frame>
+        <robot_base_frame>usv_1/base_link</robot_base_frame>
+        <odom_topic>/swarm/usv_1/gt_odom</odom_topic>
+        <odom_publish_frequency>50</odom_publish_frequency>
+        <dimensions>3</dimensions>
+    </plugin>
+    </model>
+
+    <model name="usv_2">
+    <pose>2.954 5.256 0.02 0 0 2.0891</pose>
+    <link name="base_link">
+        <inertial>
+        <pose>0 0 -0.18 0 0 0</pose>
+        <mass>12.0</mass>
+        <inertia>
+            <ixx>0.80</ixx><iyy>0.80</iyy><izz>0.90</izz>
+            <ixy>0</ixy><ixz>0</ixz><iyz>0</iyz>
+        </inertia>
+        </inertial>
+        <collision name="u2_col_bl">
+        <pose>-0.150 -0.150 0 0 0 0</pose>
+        <geometry><box><size>0.30 0.30 0.14</size></box></geometry>
+        <surface>
+            <friction><ode><mu>0.25</mu><mu2>0.25</mu2></ode></friction>
+            <bounce><restitution_coefficient>0.02</restitution_coefficient></bounce>
+        </surface>
+        </collision>
+        <collision name="u2_col_br">
+        <pose>-0.150 0.150 0 0 0 0</pose>
+        <geometry><box><size>0.30 0.30 0.14</size></box></geometry>
+        <surface>
+            <friction><ode><mu>0.25</mu><mu2>0.25</mu2></ode></friction>
+            <bounce><restitution_coefficient>0.02</restitution_coefficient></bounce>
+        </surface>
+        </collision>
+        <collision name="u2_col_fl">
+        <pose>0.150 -0.150 0 0 0 0</pose>
+        <geometry><box><size>0.30 0.30 0.14</size></box></geometry>
+        <surface>
+            <friction><ode><mu>0.25</mu><mu2>0.25</mu2></ode></friction>
+            <bounce><restitution_coefficient>0.02</restitution_coefficient></bounce>
+        </surface>
+        </collision>
+        <collision name="u2_col_fr">
+        <pose>0.150 0.150 0 0 0 0</pose>
+        <geometry><box><size>0.30 0.30 0.14</size></box></geometry>
+        <surface>
+            <friction><ode><mu>0.25</mu><mu2>0.25</mu2></ode></friction>
+            <bounce><restitution_coefficient>0.02</restitution_coefficient></bounce>
+        </surface>
+        </collision>
+        <visual name="u2_hull_vis">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.30352 0.33358 -0.28834 1.5707963 0 0</pose>
+        <geometry>
+            <mesh>
+            <uri>file:///home/pentsinh/usv_demo/swam/Boat_FloatForm_v9_light.STL</uri>
+            <scale>0.0026132 0.0026132 0.0026132</scale>
+            </mesh>
+        </geometry>
+        <material><ambient>0.20 0.68 0.42 1</ambient><diffuse>0.20 0.68 0.42 1</diffuse></material>
+        </visual>
+        <visual name="u2_mag_px_l">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.302 0.160 0.010 0 0 0</pose>
+        <geometry><box><size>0.012 0.060 0.045</size></box></geometry>
+        <material><ambient>0.80 0.12 0.14 1</ambient><diffuse>0.80 0.12 0.14 1</diffuse></material>
+        </visual>
+        <visual name="u2_mag_px_r">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.302 -0.160 0.010 0 0 0</pose>
+        <geometry><box><size>0.012 0.060 0.045</size></box></geometry>
+        <material><ambient>0.80 0.12 0.14 1</ambient><diffuse>0.80 0.12 0.14 1</diffuse></material>
+        </visual>
+        <visual name="u2_mag_nx_l">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.302 0.160 0.010 0 0 0</pose>
+        <geometry><box><size>0.012 0.060 0.045</size></box></geometry>
+        <material><ambient>0.80 0.12 0.14 1</ambient><diffuse>0.80 0.12 0.14 1</diffuse></material>
+        </visual>
+        <visual name="u2_mag_nx_r">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.302 -0.160 0.010 0 0 0</pose>
+        <geometry><box><size>0.012 0.060 0.045</size></box></geometry>
+        <material><ambient>0.80 0.12 0.14 1</ambient><diffuse>0.80 0.12 0.14 1</diffuse></material>
+        </visual>
+        <visual name="u2_mag_py_f">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.160 0.302 0.010 0 0 0</pose>
+        <geometry><box><size>0.060 0.012 0.045</size></box></geometry>
+        <material><ambient>0.80 0.12 0.14 1</ambient><diffuse>0.80 0.12 0.14 1</diffuse></material>
+        </visual>
+        <visual name="u2_mag_py_b">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.160 0.302 0.010 0 0 0</pose>
+        <geometry><box><size>0.060 0.012 0.045</size></box></geometry>
+        <material><ambient>0.80 0.12 0.14 1</ambient><diffuse>0.80 0.12 0.14 1</diffuse></material>
+        </visual>
+        <visual name="u2_mag_ny_f">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.160 -0.302 0.010 0 0 0</pose>
+        <geometry><box><size>0.060 0.012 0.045</size></box></geometry>
+        <material><ambient>0.80 0.12 0.14 1</ambient><diffuse>0.80 0.12 0.14 1</diffuse></material>
+        </visual>
+        <visual name="u2_mag_ny_b">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.160 -0.302 0.010 0 0 0</pose>
+        <geometry><box><size>0.060 0.012 0.045</size></box></geometry>
+        <material><ambient>0.80 0.12 0.14 1</ambient><diffuse>0.80 0.12 0.14 1</diffuse></material>
+        </visual>
+        <visual name="u2_post_0">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.230 0.230 0.1340 0 0 0</pose>
+        <geometry><cylinder><radius>0.010</radius><length>0.1280</length></cylinder></geometry>
+        <material><ambient>0.25 0.27 0.30 1</ambient><diffuse>0.25 0.27 0.30 1</diffuse></material>
+        </visual>
+        <visual name="u2_post_1">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.230 -0.230 0.1340 0 0 0</pose>
+        <geometry><cylinder><radius>0.010</radius><length>0.1280</length></cylinder></geometry>
+        <material><ambient>0.25 0.27 0.30 1</ambient><diffuse>0.25 0.27 0.30 1</diffuse></material>
+        </visual>
+        <visual name="u2_post_2">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.230 -0.230 0.1340 0 0 0</pose>
+        <geometry><cylinder><radius>0.010</radius><length>0.1280</length></cylinder></geometry>
+        <material><ambient>0.25 0.27 0.30 1</ambient><diffuse>0.25 0.27 0.30 1</diffuse></material>
+        </visual>
+        <visual name="u2_post_3">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.230 0.230 0.1340 0 0 0</pose>
+        <geometry><cylinder><radius>0.010</radius><length>0.1280</length></cylinder></geometry>
+        <material><ambient>0.25 0.27 0.30 1</ambient><diffuse>0.25 0.27 0.30 1</diffuse></material>
+        </visual>
+        <visual name="u2_marker_bg">
+        <cast_shadows>false</cast_shadows>
+        <pose>0 0 0.1980 0 0 0</pose>
+        <geometry><box><size>0.5400 0.5400 0.004</size></box></geometry>
+        <material><ambient>0.96 0.96 0.96 1</ambient><diffuse>0.96 0.96 0.96 1</diffuse></material>
+        </visual>
+        <visual name="u2_m2_0">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.1917 0.1917 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u2_m2_1">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.1917 0.1150 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u2_m2_2">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.1917 0.0383 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u2_m2_3">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.1917 -0.0383 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u2_m2_4">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.1917 -0.1150 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u2_m2_5">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.1917 -0.1917 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u2_m2_6">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.1150 0.1917 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u2_m2_7">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.1150 0.1150 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u2_m2_8">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.1150 0.0383 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u2_m2_9">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.1150 -0.1917 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u2_m2_10">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.0383 0.1917 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u2_m2_11">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.0383 0.1150 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u2_m2_12">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.0383 0.0383 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u2_m2_13">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.0383 -0.1917 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u2_m2_14">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.0383 0.1917 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u2_m2_15">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.0383 0.1150 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u2_m2_16">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.0383 0.0383 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u2_m2_17">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.0383 -0.1150 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u2_m2_18">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.0383 -0.1917 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u2_m2_19">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.1150 0.1917 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u2_m2_20">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.1150 -0.0383 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u2_m2_21">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.1150 -0.1917 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u2_m2_22">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.1917 0.1917 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u2_m2_23">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.1917 0.1150 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u2_m2_24">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.1917 0.0383 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u2_m2_25">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.1917 -0.0383 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u2_m2_26">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.1917 -0.1150 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u2_m2_27">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.1917 -0.1917 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+    </link>
+      <link name="u2_thr_left_link">
+        <pose>0.000 0.180 -0.090 0 0 0</pose>
+        <inertial>
+        <mass>0.08</mass>
+        <inertia><ixx>0.0002</ixx><iyy>0.0002</iyy><izz>0.0002</izz></inertia>
+        </inertial>
+        <visual name="u2_thr_left_link_vis">
+        <cast_shadows>false</cast_shadows>
+        <pose>0 0 0 0 1.5708 0</pose>
+        <geometry><cylinder><radius>0.026</radius><length>0.06</length></cylinder></geometry>
+        <material><ambient>0.12 0.12 0.14 1</ambient><diffuse>0.12 0.12 0.14 1</diffuse></material>
+        </visual>
+    </link>
+    <joint name="u2_thr_left_joint" type="revolute">
+        <parent>base_link</parent>
+        <child>u2_thr_left_link</child>
+        <axis>
+        <xyz>1 0 0</xyz>
+        <limit><lower>-1e16</lower><upper>1e16</upper></limit>
+        </axis>
+    </joint>
+      <link name="u2_thr_right_link">
+        <pose>0.000 -0.180 -0.090 0 0 0</pose>
+        <inertial>
+        <mass>0.08</mass>
+        <inertia><ixx>0.0002</ixx><iyy>0.0002</iyy><izz>0.0002</izz></inertia>
+        </inertial>
+        <visual name="u2_thr_right_link_vis">
+        <cast_shadows>false</cast_shadows>
+        <pose>0 0 0 0 1.5708 0</pose>
+        <geometry><cylinder><radius>0.026</radius><length>0.06</length></cylinder></geometry>
+        <material><ambient>0.12 0.12 0.14 1</ambient><diffuse>0.12 0.12 0.14 1</diffuse></material>
+        </visual>
+    </link>
+    <joint name="u2_thr_right_joint" type="revolute">
+        <parent>base_link</parent>
+        <child>u2_thr_right_link</child>
+        <axis>
+        <xyz>1 0 0</xyz>
+        <limit><lower>-1e16</lower><upper>1e16</upper></limit>
+        </axis>
+    </joint>
+      <link name="u2_thr_front_link">
+        <pose>0.180 0.000 -0.090 0 0 0</pose>
+        <inertial>
+        <mass>0.08</mass>
+        <inertia><ixx>0.0002</ixx><iyy>0.0002</iyy><izz>0.0002</izz></inertia>
+        </inertial>
+        <visual name="u2_thr_front_link_vis">
+        <cast_shadows>false</cast_shadows>
+        <pose>0 0 0 1.5708 0 0</pose>
+        <geometry><cylinder><radius>0.026</radius><length>0.06</length></cylinder></geometry>
+        <material><ambient>0.12 0.12 0.14 1</ambient><diffuse>0.12 0.12 0.14 1</diffuse></material>
+        </visual>
+    </link>
+    <joint name="u2_thr_front_joint" type="revolute">
+        <parent>base_link</parent>
+        <child>u2_thr_front_link</child>
+        <axis>
+        <xyz>0 1 0</xyz>
+        <limit><lower>-1e16</lower><upper>1e16</upper></limit>
+        </axis>
+    </joint>
+      <link name="u2_thr_rear_link">
+        <pose>-0.180 0.000 -0.090 0 0 0</pose>
+        <inertial>
+        <mass>0.08</mass>
+        <inertia><ixx>0.0002</ixx><iyy>0.0002</iyy><izz>0.0002</izz></inertia>
+        </inertial>
+        <visual name="u2_thr_rear_link_vis">
+        <cast_shadows>false</cast_shadows>
+        <pose>0 0 0 1.5708 0 0</pose>
+        <geometry><cylinder><radius>0.026</radius><length>0.06</length></cylinder></geometry>
+        <material><ambient>0.12 0.12 0.14 1</ambient><diffuse>0.12 0.12 0.14 1</diffuse></material>
+        </visual>
+    </link>
+    <joint name="u2_thr_rear_joint" type="revolute">
+        <parent>base_link</parent>
+        <child>u2_thr_rear_link</child>
+        <axis>
+        <xyz>0 1 0</xyz>
+        <limit><lower>-1e16</lower><upper>1e16</upper></limit>
+        </axis>
+    </joint>
+    <plugin filename="gz-sim-hydrodynamics-system"
+            name="gz::sim::systems::Hydrodynamics">
+        <link_name>base_link</link_name>
+        <xU>-10.0</xU><yV>-10.0</yV><zW>-40.0</zW>
+        <kP>-22.0</kP><mQ>-22.0</mQ><nR>-5.5</nR>
+        <xUabsU>-8.0</xUabsU><yVabsV>-8.0</yVabsV><zWabsW>-30.0</zWabsW>
+        <kPabsP>-15.0</kPabsP><mQabsQ>-15.0</mQabsQ><nRabsR>-4.0</nRabsR>
+    </plugin>
+      <plugin filename="gz-sim-thruster-system"
+            name="gz::sim::systems::Thruster">
+        <namespace>swarm</namespace>
+        <joint_name>u2_thr_left_joint</joint_name>
+        <topic>usv_2/thruster_left</topic>
+        <use_angvel_cmd>false</use_angvel_cmd>
+        <velocity_control>true</velocity_control>
+        <fluid_density>1000</fluid_density>
+        <propeller_diameter>0.08</propeller_diameter>
+    </plugin>
+      <plugin filename="gz-sim-thruster-system"
+            name="gz::sim::systems::Thruster">
+        <namespace>swarm</namespace>
+        <joint_name>u2_thr_right_joint</joint_name>
+        <topic>usv_2/thruster_right</topic>
+        <use_angvel_cmd>false</use_angvel_cmd>
+        <velocity_control>true</velocity_control>
+        <fluid_density>1000</fluid_density>
+        <propeller_diameter>0.08</propeller_diameter>
+    </plugin>
+      <plugin filename="gz-sim-thruster-system"
+            name="gz::sim::systems::Thruster">
+        <namespace>swarm</namespace>
+        <joint_name>u2_thr_front_joint</joint_name>
+        <topic>usv_2/thruster_front</topic>
+        <use_angvel_cmd>false</use_angvel_cmd>
+        <velocity_control>true</velocity_control>
+        <fluid_density>1000</fluid_density>
+        <propeller_diameter>0.08</propeller_diameter>
+    </plugin>
+      <plugin filename="gz-sim-thruster-system"
+            name="gz::sim::systems::Thruster">
+        <namespace>swarm</namespace>
+        <joint_name>u2_thr_rear_joint</joint_name>
+        <topic>usv_2/thruster_rear</topic>
+        <use_angvel_cmd>false</use_angvel_cmd>
+        <velocity_control>true</velocity_control>
+        <fluid_density>1000</fluid_density>
+        <propeller_diameter>0.08</propeller_diameter>
+    </plugin>
+    <plugin filename="gz-sim-odometry-publisher-system"
+            name="gz::sim::systems::OdometryPublisher">
+        <odom_frame>world</odom_frame>
+        <robot_base_frame>usv_2/base_link</robot_base_frame>
+        <odom_topic>/swarm/usv_2/gt_odom</odom_topic>
+        <odom_publish_frequency>50</odom_publish_frequency>
+        <dimensions>3</dimensions>
+    </plugin>
+    </model>
+
+    <model name="usv_3">
+    <pose>5.879 1.356 0.02 0 0 1.8521</pose>
+    <link name="base_link">
+        <inertial>
+        <pose>0 0 -0.18 0 0 0</pose>
+        <mass>12.0</mass>
+        <inertia>
+            <ixx>0.80</ixx><iyy>0.80</iyy><izz>0.90</izz>
+            <ixy>0</ixy><ixz>0</ixz><iyz>0</iyz>
+        </inertia>
+        </inertial>
+        <collision name="u3_col_bl">
+        <pose>-0.150 -0.150 0 0 0 0</pose>
+        <geometry><box><size>0.30 0.30 0.14</size></box></geometry>
+        <surface>
+            <friction><ode><mu>0.25</mu><mu2>0.25</mu2></ode></friction>
+            <bounce><restitution_coefficient>0.02</restitution_coefficient></bounce>
+        </surface>
+        </collision>
+        <collision name="u3_col_br">
+        <pose>-0.150 0.150 0 0 0 0</pose>
+        <geometry><box><size>0.30 0.30 0.14</size></box></geometry>
+        <surface>
+            <friction><ode><mu>0.25</mu><mu2>0.25</mu2></ode></friction>
+            <bounce><restitution_coefficient>0.02</restitution_coefficient></bounce>
+        </surface>
+        </collision>
+        <collision name="u3_col_fl">
+        <pose>0.150 -0.150 0 0 0 0</pose>
+        <geometry><box><size>0.30 0.30 0.14</size></box></geometry>
+        <surface>
+            <friction><ode><mu>0.25</mu><mu2>0.25</mu2></ode></friction>
+            <bounce><restitution_coefficient>0.02</restitution_coefficient></bounce>
+        </surface>
+        </collision>
+        <collision name="u3_col_fr">
+        <pose>0.150 0.150 0 0 0 0</pose>
+        <geometry><box><size>0.30 0.30 0.14</size></box></geometry>
+        <surface>
+            <friction><ode><mu>0.25</mu><mu2>0.25</mu2></ode></friction>
+            <bounce><restitution_coefficient>0.02</restitution_coefficient></bounce>
+        </surface>
+        </collision>
+        <visual name="u3_hull_vis">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.30352 0.33358 -0.28834 1.5707963 0 0</pose>
+        <geometry>
+            <mesh>
+            <uri>file:///home/pentsinh/usv_demo/swam/Boat_FloatForm_v9_light.STL</uri>
+            <scale>0.0026132 0.0026132 0.0026132</scale>
+            </mesh>
+        </geometry>
+        <material><ambient>0.78 0.28 0.52 1</ambient><diffuse>0.78 0.28 0.52 1</diffuse></material>
+        </visual>
+        <visual name="u3_mag_px_l">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.302 0.160 0.010 0 0 0</pose>
+        <geometry><box><size>0.012 0.060 0.045</size></box></geometry>
+        <material><ambient>0.80 0.12 0.14 1</ambient><diffuse>0.80 0.12 0.14 1</diffuse></material>
+        </visual>
+        <visual name="u3_mag_px_r">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.302 -0.160 0.010 0 0 0</pose>
+        <geometry><box><size>0.012 0.060 0.045</size></box></geometry>
+        <material><ambient>0.80 0.12 0.14 1</ambient><diffuse>0.80 0.12 0.14 1</diffuse></material>
+        </visual>
+        <visual name="u3_mag_nx_l">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.302 0.160 0.010 0 0 0</pose>
+        <geometry><box><size>0.012 0.060 0.045</size></box></geometry>
+        <material><ambient>0.80 0.12 0.14 1</ambient><diffuse>0.80 0.12 0.14 1</diffuse></material>
+        </visual>
+        <visual name="u3_mag_nx_r">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.302 -0.160 0.010 0 0 0</pose>
+        <geometry><box><size>0.012 0.060 0.045</size></box></geometry>
+        <material><ambient>0.80 0.12 0.14 1</ambient><diffuse>0.80 0.12 0.14 1</diffuse></material>
+        </visual>
+        <visual name="u3_mag_py_f">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.160 0.302 0.010 0 0 0</pose>
+        <geometry><box><size>0.060 0.012 0.045</size></box></geometry>
+        <material><ambient>0.80 0.12 0.14 1</ambient><diffuse>0.80 0.12 0.14 1</diffuse></material>
+        </visual>
+        <visual name="u3_mag_py_b">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.160 0.302 0.010 0 0 0</pose>
+        <geometry><box><size>0.060 0.012 0.045</size></box></geometry>
+        <material><ambient>0.80 0.12 0.14 1</ambient><diffuse>0.80 0.12 0.14 1</diffuse></material>
+        </visual>
+        <visual name="u3_mag_ny_f">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.160 -0.302 0.010 0 0 0</pose>
+        <geometry><box><size>0.060 0.012 0.045</size></box></geometry>
+        <material><ambient>0.80 0.12 0.14 1</ambient><diffuse>0.80 0.12 0.14 1</diffuse></material>
+        </visual>
+        <visual name="u3_mag_ny_b">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.160 -0.302 0.010 0 0 0</pose>
+        <geometry><box><size>0.060 0.012 0.045</size></box></geometry>
+        <material><ambient>0.80 0.12 0.14 1</ambient><diffuse>0.80 0.12 0.14 1</diffuse></material>
+        </visual>
+        <visual name="u3_post_0">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.230 0.230 0.1340 0 0 0</pose>
+        <geometry><cylinder><radius>0.010</radius><length>0.1280</length></cylinder></geometry>
+        <material><ambient>0.25 0.27 0.30 1</ambient><diffuse>0.25 0.27 0.30 1</diffuse></material>
+        </visual>
+        <visual name="u3_post_1">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.230 -0.230 0.1340 0 0 0</pose>
+        <geometry><cylinder><radius>0.010</radius><length>0.1280</length></cylinder></geometry>
+        <material><ambient>0.25 0.27 0.30 1</ambient><diffuse>0.25 0.27 0.30 1</diffuse></material>
+        </visual>
+        <visual name="u3_post_2">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.230 -0.230 0.1340 0 0 0</pose>
+        <geometry><cylinder><radius>0.010</radius><length>0.1280</length></cylinder></geometry>
+        <material><ambient>0.25 0.27 0.30 1</ambient><diffuse>0.25 0.27 0.30 1</diffuse></material>
+        </visual>
+        <visual name="u3_post_3">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.230 0.230 0.1340 0 0 0</pose>
+        <geometry><cylinder><radius>0.010</radius><length>0.1280</length></cylinder></geometry>
+        <material><ambient>0.25 0.27 0.30 1</ambient><diffuse>0.25 0.27 0.30 1</diffuse></material>
+        </visual>
+        <visual name="u3_marker_bg">
+        <cast_shadows>false</cast_shadows>
+        <pose>0 0 0.1980 0 0 0</pose>
+        <geometry><box><size>0.5400 0.5400 0.004</size></box></geometry>
+        <material><ambient>0.96 0.96 0.96 1</ambient><diffuse>0.96 0.96 0.96 1</diffuse></material>
+        </visual>
+        <visual name="u3_m3_0">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.1917 0.1917 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u3_m3_1">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.1917 0.1150 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u3_m3_2">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.1917 0.0383 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u3_m3_3">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.1917 -0.0383 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u3_m3_4">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.1917 -0.1150 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u3_m3_5">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.1917 -0.1917 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u3_m3_6">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.1150 0.1917 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u3_m3_7">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.1150 0.0383 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u3_m3_8">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.1150 -0.0383 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u3_m3_9">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.1150 -0.1917 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u3_m3_10">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.0383 0.1917 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u3_m3_11">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.0383 0.0383 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u3_m3_12">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.0383 -0.0383 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u3_m3_13">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.0383 -0.1917 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u3_m3_14">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.0383 0.1917 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u3_m3_15">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.0383 0.1150 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u3_m3_16">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.0383 -0.0383 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u3_m3_17">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.0383 -0.1150 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u3_m3_18">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.0383 -0.1917 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u3_m3_19">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.1150 0.1917 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u3_m3_20">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.1150 0.1150 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u3_m3_21">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.1150 -0.1150 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u3_m3_22">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.1150 -0.1917 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u3_m3_23">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.1917 0.1917 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u3_m3_24">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.1917 0.1150 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u3_m3_25">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.1917 0.0383 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u3_m3_26">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.1917 -0.0383 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u3_m3_27">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.1917 -0.1150 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u3_m3_28">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.1917 -0.1917 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+    </link>
+      <link name="u3_thr_left_link">
+        <pose>0.000 0.180 -0.090 0 0 0</pose>
+        <inertial>
+        <mass>0.08</mass>
+        <inertia><ixx>0.0002</ixx><iyy>0.0002</iyy><izz>0.0002</izz></inertia>
+        </inertial>
+        <visual name="u3_thr_left_link_vis">
+        <cast_shadows>false</cast_shadows>
+        <pose>0 0 0 0 1.5708 0</pose>
+        <geometry><cylinder><radius>0.026</radius><length>0.06</length></cylinder></geometry>
+        <material><ambient>0.12 0.12 0.14 1</ambient><diffuse>0.12 0.12 0.14 1</diffuse></material>
+        </visual>
+    </link>
+    <joint name="u3_thr_left_joint" type="revolute">
+        <parent>base_link</parent>
+        <child>u3_thr_left_link</child>
+        <axis>
+        <xyz>1 0 0</xyz>
+        <limit><lower>-1e16</lower><upper>1e16</upper></limit>
+        </axis>
+    </joint>
+      <link name="u3_thr_right_link">
+        <pose>0.000 -0.180 -0.090 0 0 0</pose>
+        <inertial>
+        <mass>0.08</mass>
+        <inertia><ixx>0.0002</ixx><iyy>0.0002</iyy><izz>0.0002</izz></inertia>
+        </inertial>
+        <visual name="u3_thr_right_link_vis">
+        <cast_shadows>false</cast_shadows>
+        <pose>0 0 0 0 1.5708 0</pose>
+        <geometry><cylinder><radius>0.026</radius><length>0.06</length></cylinder></geometry>
+        <material><ambient>0.12 0.12 0.14 1</ambient><diffuse>0.12 0.12 0.14 1</diffuse></material>
+        </visual>
+    </link>
+    <joint name="u3_thr_right_joint" type="revolute">
+        <parent>base_link</parent>
+        <child>u3_thr_right_link</child>
+        <axis>
+        <xyz>1 0 0</xyz>
+        <limit><lower>-1e16</lower><upper>1e16</upper></limit>
+        </axis>
+    </joint>
+      <link name="u3_thr_front_link">
+        <pose>0.180 0.000 -0.090 0 0 0</pose>
+        <inertial>
+        <mass>0.08</mass>
+        <inertia><ixx>0.0002</ixx><iyy>0.0002</iyy><izz>0.0002</izz></inertia>
+        </inertial>
+        <visual name="u3_thr_front_link_vis">
+        <cast_shadows>false</cast_shadows>
+        <pose>0 0 0 1.5708 0 0</pose>
+        <geometry><cylinder><radius>0.026</radius><length>0.06</length></cylinder></geometry>
+        <material><ambient>0.12 0.12 0.14 1</ambient><diffuse>0.12 0.12 0.14 1</diffuse></material>
+        </visual>
+    </link>
+    <joint name="u3_thr_front_joint" type="revolute">
+        <parent>base_link</parent>
+        <child>u3_thr_front_link</child>
+        <axis>
+        <xyz>0 1 0</xyz>
+        <limit><lower>-1e16</lower><upper>1e16</upper></limit>
+        </axis>
+    </joint>
+      <link name="u3_thr_rear_link">
+        <pose>-0.180 0.000 -0.090 0 0 0</pose>
+        <inertial>
+        <mass>0.08</mass>
+        <inertia><ixx>0.0002</ixx><iyy>0.0002</iyy><izz>0.0002</izz></inertia>
+        </inertial>
+        <visual name="u3_thr_rear_link_vis">
+        <cast_shadows>false</cast_shadows>
+        <pose>0 0 0 1.5708 0 0</pose>
+        <geometry><cylinder><radius>0.026</radius><length>0.06</length></cylinder></geometry>
+        <material><ambient>0.12 0.12 0.14 1</ambient><diffuse>0.12 0.12 0.14 1</diffuse></material>
+        </visual>
+    </link>
+    <joint name="u3_thr_rear_joint" type="revolute">
+        <parent>base_link</parent>
+        <child>u3_thr_rear_link</child>
+        <axis>
+        <xyz>0 1 0</xyz>
+        <limit><lower>-1e16</lower><upper>1e16</upper></limit>
+        </axis>
+    </joint>
+    <plugin filename="gz-sim-hydrodynamics-system"
+            name="gz::sim::systems::Hydrodynamics">
+        <link_name>base_link</link_name>
+        <xU>-10.0</xU><yV>-10.0</yV><zW>-40.0</zW>
+        <kP>-22.0</kP><mQ>-22.0</mQ><nR>-5.5</nR>
+        <xUabsU>-8.0</xUabsU><yVabsV>-8.0</yVabsV><zWabsW>-30.0</zWabsW>
+        <kPabsP>-15.0</kPabsP><mQabsQ>-15.0</mQabsQ><nRabsR>-4.0</nRabsR>
+    </plugin>
+      <plugin filename="gz-sim-thruster-system"
+            name="gz::sim::systems::Thruster">
+        <namespace>swarm</namespace>
+        <joint_name>u3_thr_left_joint</joint_name>
+        <topic>usv_3/thruster_left</topic>
+        <use_angvel_cmd>false</use_angvel_cmd>
+        <velocity_control>true</velocity_control>
+        <fluid_density>1000</fluid_density>
+        <propeller_diameter>0.08</propeller_diameter>
+    </plugin>
+      <plugin filename="gz-sim-thruster-system"
+            name="gz::sim::systems::Thruster">
+        <namespace>swarm</namespace>
+        <joint_name>u3_thr_right_joint</joint_name>
+        <topic>usv_3/thruster_right</topic>
+        <use_angvel_cmd>false</use_angvel_cmd>
+        <velocity_control>true</velocity_control>
+        <fluid_density>1000</fluid_density>
+        <propeller_diameter>0.08</propeller_diameter>
+    </plugin>
+      <plugin filename="gz-sim-thruster-system"
+            name="gz::sim::systems::Thruster">
+        <namespace>swarm</namespace>
+        <joint_name>u3_thr_front_joint</joint_name>
+        <topic>usv_3/thruster_front</topic>
+        <use_angvel_cmd>false</use_angvel_cmd>
+        <velocity_control>true</velocity_control>
+        <fluid_density>1000</fluid_density>
+        <propeller_diameter>0.08</propeller_diameter>
+    </plugin>
+      <plugin filename="gz-sim-thruster-system"
+            name="gz::sim::systems::Thruster">
+        <namespace>swarm</namespace>
+        <joint_name>u3_thr_rear_joint</joint_name>
+        <topic>usv_3/thruster_rear</topic>
+        <use_angvel_cmd>false</use_angvel_cmd>
+        <velocity_control>true</velocity_control>
+        <fluid_density>1000</fluid_density>
+        <propeller_diameter>0.08</propeller_diameter>
+    </plugin>
+    <plugin filename="gz-sim-odometry-publisher-system"
+            name="gz::sim::systems::OdometryPublisher">
+        <odom_frame>world</odom_frame>
+        <robot_base_frame>usv_3/base_link</robot_base_frame>
+        <odom_topic>/swarm/usv_3/gt_odom</odom_topic>
+        <odom_publish_frequency>50</odom_publish_frequency>
+        <dimensions>3</dimensions>
+    </plugin>
+    </model>
+
+    <model name="usv_4">
+    <pose>4.800 6.512 0.02 0 0 1.7274</pose>
+    <link name="base_link">
+        <inertial>
+        <pose>0 0 -0.18 0 0 0</pose>
+        <mass>12.0</mass>
+        <inertia>
+            <ixx>0.80</ixx><iyy>0.80</iyy><izz>0.90</izz>
+            <ixy>0</ixy><ixz>0</ixz><iyz>0</iyz>
+        </inertia>
+        </inertial>
+        <collision name="u4_col_bl">
+        <pose>-0.150 -0.150 0 0 0 0</pose>
+        <geometry><box><size>0.30 0.30 0.14</size></box></geometry>
+        <surface>
+            <friction><ode><mu>0.25</mu><mu2>0.25</mu2></ode></friction>
+            <bounce><restitution_coefficient>0.02</restitution_coefficient></bounce>
+        </surface>
+        </collision>
+        <collision name="u4_col_br">
+        <pose>-0.150 0.150 0 0 0 0</pose>
+        <geometry><box><size>0.30 0.30 0.14</size></box></geometry>
+        <surface>
+            <friction><ode><mu>0.25</mu><mu2>0.25</mu2></ode></friction>
+            <bounce><restitution_coefficient>0.02</restitution_coefficient></bounce>
+        </surface>
+        </collision>
+        <collision name="u4_col_fl">
+        <pose>0.150 -0.150 0 0 0 0</pose>
+        <geometry><box><size>0.30 0.30 0.14</size></box></geometry>
+        <surface>
+            <friction><ode><mu>0.25</mu><mu2>0.25</mu2></ode></friction>
+            <bounce><restitution_coefficient>0.02</restitution_coefficient></bounce>
+        </surface>
+        </collision>
+        <collision name="u4_col_fr">
+        <pose>0.150 0.150 0 0 0 0</pose>
+        <geometry><box><size>0.30 0.30 0.14</size></box></geometry>
+        <surface>
+            <friction><ode><mu>0.25</mu><mu2>0.25</mu2></ode></friction>
+            <bounce><restitution_coefficient>0.02</restitution_coefficient></bounce>
+        </surface>
+        </collision>
+        <visual name="u4_hull_vis">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.30352 0.33358 -0.28834 1.5707963 0 0</pose>
+        <geometry>
+            <mesh>
+            <uri>file:///home/pentsinh/usv_demo/swam/Boat_FloatForm_v9_light.STL</uri>
+            <scale>0.0026132 0.0026132 0.0026132</scale>
+            </mesh>
+        </geometry>
+        <material><ambient>0.85 0.68 0.14 1</ambient><diffuse>0.85 0.68 0.14 1</diffuse></material>
+        </visual>
+        <visual name="u4_mag_px_l">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.302 0.160 0.010 0 0 0</pose>
+        <geometry><box><size>0.012 0.060 0.045</size></box></geometry>
+        <material><ambient>0.80 0.12 0.14 1</ambient><diffuse>0.80 0.12 0.14 1</diffuse></material>
+        </visual>
+        <visual name="u4_mag_px_r">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.302 -0.160 0.010 0 0 0</pose>
+        <geometry><box><size>0.012 0.060 0.045</size></box></geometry>
+        <material><ambient>0.80 0.12 0.14 1</ambient><diffuse>0.80 0.12 0.14 1</diffuse></material>
+        </visual>
+        <visual name="u4_mag_nx_l">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.302 0.160 0.010 0 0 0</pose>
+        <geometry><box><size>0.012 0.060 0.045</size></box></geometry>
+        <material><ambient>0.80 0.12 0.14 1</ambient><diffuse>0.80 0.12 0.14 1</diffuse></material>
+        </visual>
+        <visual name="u4_mag_nx_r">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.302 -0.160 0.010 0 0 0</pose>
+        <geometry><box><size>0.012 0.060 0.045</size></box></geometry>
+        <material><ambient>0.80 0.12 0.14 1</ambient><diffuse>0.80 0.12 0.14 1</diffuse></material>
+        </visual>
+        <visual name="u4_mag_py_f">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.160 0.302 0.010 0 0 0</pose>
+        <geometry><box><size>0.060 0.012 0.045</size></box></geometry>
+        <material><ambient>0.80 0.12 0.14 1</ambient><diffuse>0.80 0.12 0.14 1</diffuse></material>
+        </visual>
+        <visual name="u4_mag_py_b">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.160 0.302 0.010 0 0 0</pose>
+        <geometry><box><size>0.060 0.012 0.045</size></box></geometry>
+        <material><ambient>0.80 0.12 0.14 1</ambient><diffuse>0.80 0.12 0.14 1</diffuse></material>
+        </visual>
+        <visual name="u4_mag_ny_f">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.160 -0.302 0.010 0 0 0</pose>
+        <geometry><box><size>0.060 0.012 0.045</size></box></geometry>
+        <material><ambient>0.80 0.12 0.14 1</ambient><diffuse>0.80 0.12 0.14 1</diffuse></material>
+        </visual>
+        <visual name="u4_mag_ny_b">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.160 -0.302 0.010 0 0 0</pose>
+        <geometry><box><size>0.060 0.012 0.045</size></box></geometry>
+        <material><ambient>0.80 0.12 0.14 1</ambient><diffuse>0.80 0.12 0.14 1</diffuse></material>
+        </visual>
+        <visual name="u4_post_0">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.230 0.230 0.1340 0 0 0</pose>
+        <geometry><cylinder><radius>0.010</radius><length>0.1280</length></cylinder></geometry>
+        <material><ambient>0.25 0.27 0.30 1</ambient><diffuse>0.25 0.27 0.30 1</diffuse></material>
+        </visual>
+        <visual name="u4_post_1">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.230 -0.230 0.1340 0 0 0</pose>
+        <geometry><cylinder><radius>0.010</radius><length>0.1280</length></cylinder></geometry>
+        <material><ambient>0.25 0.27 0.30 1</ambient><diffuse>0.25 0.27 0.30 1</diffuse></material>
+        </visual>
+        <visual name="u4_post_2">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.230 -0.230 0.1340 0 0 0</pose>
+        <geometry><cylinder><radius>0.010</radius><length>0.1280</length></cylinder></geometry>
+        <material><ambient>0.25 0.27 0.30 1</ambient><diffuse>0.25 0.27 0.30 1</diffuse></material>
+        </visual>
+        <visual name="u4_post_3">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.230 0.230 0.1340 0 0 0</pose>
+        <geometry><cylinder><radius>0.010</radius><length>0.1280</length></cylinder></geometry>
+        <material><ambient>0.25 0.27 0.30 1</ambient><diffuse>0.25 0.27 0.30 1</diffuse></material>
+        </visual>
+        <visual name="u4_marker_bg">
+        <cast_shadows>false</cast_shadows>
+        <pose>0 0 0.1980 0 0 0</pose>
+        <geometry><box><size>0.5400 0.5400 0.004</size></box></geometry>
+        <material><ambient>0.96 0.96 0.96 1</ambient><diffuse>0.96 0.96 0.96 1</diffuse></material>
+        </visual>
+        <visual name="u4_m4_0">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.1917 0.1917 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u4_m4_1">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.1917 0.1150 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u4_m4_2">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.1917 0.0383 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u4_m4_3">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.1917 -0.0383 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u4_m4_4">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.1917 -0.1150 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u4_m4_5">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.1917 -0.1917 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u4_m4_6">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.1150 0.1917 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u4_m4_7">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.1150 0.1150 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u4_m4_8">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.1150 -0.0383 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u4_m4_9">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.1150 -0.1917 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u4_m4_10">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.0383 0.1917 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u4_m4_11">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.0383 0.1150 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u4_m4_12">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.0383 -0.0383 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u4_m4_13">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.0383 -0.1150 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u4_m4_14">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.0383 -0.1917 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u4_m4_15">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.0383 0.1917 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u4_m4_16">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.0383 0.0383 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u4_m4_17">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.0383 -0.0383 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u4_m4_18">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.0383 -0.1917 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u4_m4_19">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.1150 0.1917 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u4_m4_20">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.1150 -0.1150 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u4_m4_21">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.1150 -0.1917 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u4_m4_22">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.1917 0.1917 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u4_m4_23">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.1917 0.1150 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u4_m4_24">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.1917 0.0383 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u4_m4_25">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.1917 -0.0383 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u4_m4_26">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.1917 -0.1150 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u4_m4_27">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.1917 -0.1917 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+    </link>
+      <link name="u4_thr_left_link">
+        <pose>0.000 0.180 -0.090 0 0 0</pose>
+        <inertial>
+        <mass>0.08</mass>
+        <inertia><ixx>0.0002</ixx><iyy>0.0002</iyy><izz>0.0002</izz></inertia>
+        </inertial>
+        <visual name="u4_thr_left_link_vis">
+        <cast_shadows>false</cast_shadows>
+        <pose>0 0 0 0 1.5708 0</pose>
+        <geometry><cylinder><radius>0.026</radius><length>0.06</length></cylinder></geometry>
+        <material><ambient>0.12 0.12 0.14 1</ambient><diffuse>0.12 0.12 0.14 1</diffuse></material>
+        </visual>
+    </link>
+    <joint name="u4_thr_left_joint" type="revolute">
+        <parent>base_link</parent>
+        <child>u4_thr_left_link</child>
+        <axis>
+        <xyz>1 0 0</xyz>
+        <limit><lower>-1e16</lower><upper>1e16</upper></limit>
+        </axis>
+    </joint>
+      <link name="u4_thr_right_link">
+        <pose>0.000 -0.180 -0.090 0 0 0</pose>
+        <inertial>
+        <mass>0.08</mass>
+        <inertia><ixx>0.0002</ixx><iyy>0.0002</iyy><izz>0.0002</izz></inertia>
+        </inertial>
+        <visual name="u4_thr_right_link_vis">
+        <cast_shadows>false</cast_shadows>
+        <pose>0 0 0 0 1.5708 0</pose>
+        <geometry><cylinder><radius>0.026</radius><length>0.06</length></cylinder></geometry>
+        <material><ambient>0.12 0.12 0.14 1</ambient><diffuse>0.12 0.12 0.14 1</diffuse></material>
+        </visual>
+    </link>
+    <joint name="u4_thr_right_joint" type="revolute">
+        <parent>base_link</parent>
+        <child>u4_thr_right_link</child>
+        <axis>
+        <xyz>1 0 0</xyz>
+        <limit><lower>-1e16</lower><upper>1e16</upper></limit>
+        </axis>
+    </joint>
+      <link name="u4_thr_front_link">
+        <pose>0.180 0.000 -0.090 0 0 0</pose>
+        <inertial>
+        <mass>0.08</mass>
+        <inertia><ixx>0.0002</ixx><iyy>0.0002</iyy><izz>0.0002</izz></inertia>
+        </inertial>
+        <visual name="u4_thr_front_link_vis">
+        <cast_shadows>false</cast_shadows>
+        <pose>0 0 0 1.5708 0 0</pose>
+        <geometry><cylinder><radius>0.026</radius><length>0.06</length></cylinder></geometry>
+        <material><ambient>0.12 0.12 0.14 1</ambient><diffuse>0.12 0.12 0.14 1</diffuse></material>
+        </visual>
+    </link>
+    <joint name="u4_thr_front_joint" type="revolute">
+        <parent>base_link</parent>
+        <child>u4_thr_front_link</child>
+        <axis>
+        <xyz>0 1 0</xyz>
+        <limit><lower>-1e16</lower><upper>1e16</upper></limit>
+        </axis>
+    </joint>
+      <link name="u4_thr_rear_link">
+        <pose>-0.180 0.000 -0.090 0 0 0</pose>
+        <inertial>
+        <mass>0.08</mass>
+        <inertia><ixx>0.0002</ixx><iyy>0.0002</iyy><izz>0.0002</izz></inertia>
+        </inertial>
+        <visual name="u4_thr_rear_link_vis">
+        <cast_shadows>false</cast_shadows>
+        <pose>0 0 0 1.5708 0 0</pose>
+        <geometry><cylinder><radius>0.026</radius><length>0.06</length></cylinder></geometry>
+        <material><ambient>0.12 0.12 0.14 1</ambient><diffuse>0.12 0.12 0.14 1</diffuse></material>
+        </visual>
+    </link>
+    <joint name="u4_thr_rear_joint" type="revolute">
+        <parent>base_link</parent>
+        <child>u4_thr_rear_link</child>
+        <axis>
+        <xyz>0 1 0</xyz>
+        <limit><lower>-1e16</lower><upper>1e16</upper></limit>
+        </axis>
+    </joint>
+    <plugin filename="gz-sim-hydrodynamics-system"
+            name="gz::sim::systems::Hydrodynamics">
+        <link_name>base_link</link_name>
+        <xU>-10.0</xU><yV>-10.0</yV><zW>-40.0</zW>
+        <kP>-22.0</kP><mQ>-22.0</mQ><nR>-5.5</nR>
+        <xUabsU>-8.0</xUabsU><yVabsV>-8.0</yVabsV><zWabsW>-30.0</zWabsW>
+        <kPabsP>-15.0</kPabsP><mQabsQ>-15.0</mQabsQ><nRabsR>-4.0</nRabsR>
+    </plugin>
+      <plugin filename="gz-sim-thruster-system"
+            name="gz::sim::systems::Thruster">
+        <namespace>swarm</namespace>
+        <joint_name>u4_thr_left_joint</joint_name>
+        <topic>usv_4/thruster_left</topic>
+        <use_angvel_cmd>false</use_angvel_cmd>
+        <velocity_control>true</velocity_control>
+        <fluid_density>1000</fluid_density>
+        <propeller_diameter>0.08</propeller_diameter>
+    </plugin>
+      <plugin filename="gz-sim-thruster-system"
+            name="gz::sim::systems::Thruster">
+        <namespace>swarm</namespace>
+        <joint_name>u4_thr_right_joint</joint_name>
+        <topic>usv_4/thruster_right</topic>
+        <use_angvel_cmd>false</use_angvel_cmd>
+        <velocity_control>true</velocity_control>
+        <fluid_density>1000</fluid_density>
+        <propeller_diameter>0.08</propeller_diameter>
+    </plugin>
+      <plugin filename="gz-sim-thruster-system"
+            name="gz::sim::systems::Thruster">
+        <namespace>swarm</namespace>
+        <joint_name>u4_thr_front_joint</joint_name>
+        <topic>usv_4/thruster_front</topic>
+        <use_angvel_cmd>false</use_angvel_cmd>
+        <velocity_control>true</velocity_control>
+        <fluid_density>1000</fluid_density>
+        <propeller_diameter>0.08</propeller_diameter>
+    </plugin>
+      <plugin filename="gz-sim-thruster-system"
+            name="gz::sim::systems::Thruster">
+        <namespace>swarm</namespace>
+        <joint_name>u4_thr_rear_joint</joint_name>
+        <topic>usv_4/thruster_rear</topic>
+        <use_angvel_cmd>false</use_angvel_cmd>
+        <velocity_control>true</velocity_control>
+        <fluid_density>1000</fluid_density>
+        <propeller_diameter>0.08</propeller_diameter>
+    </plugin>
+    <plugin filename="gz-sim-odometry-publisher-system"
+            name="gz::sim::systems::OdometryPublisher">
+        <odom_frame>world</odom_frame>
+        <robot_base_frame>usv_4/base_link</robot_base_frame>
+        <odom_topic>/swarm/usv_4/gt_odom</odom_topic>
+        <odom_publish_frequency>50</odom_publish_frequency>
+        <dimensions>3</dimensions>
+    </plugin>
+    </model>
+
+    <model name="usv_5">
+    <pose>1.164 1.901 0.02 0 0 -0.5476</pose>
+    <link name="base_link">
+        <inertial>
+        <pose>0 0 -0.18 0 0 0</pose>
+        <mass>12.0</mass>
+        <inertia>
+            <ixx>0.80</ixx><iyy>0.80</iyy><izz>0.90</izz>
+            <ixy>0</ixy><ixz>0</ixz><iyz>0</iyz>
+        </inertia>
+        </inertial>
+        <collision name="u5_col_bl">
+        <pose>-0.150 -0.150 0 0 0 0</pose>
+        <geometry><box><size>0.30 0.30 0.14</size></box></geometry>
+        <surface>
+            <friction><ode><mu>0.25</mu><mu2>0.25</mu2></ode></friction>
+            <bounce><restitution_coefficient>0.02</restitution_coefficient></bounce>
+        </surface>
+        </collision>
+        <collision name="u5_col_br">
+        <pose>-0.150 0.150 0 0 0 0</pose>
+        <geometry><box><size>0.30 0.30 0.14</size></box></geometry>
+        <surface>
+            <friction><ode><mu>0.25</mu><mu2>0.25</mu2></ode></friction>
+            <bounce><restitution_coefficient>0.02</restitution_coefficient></bounce>
+        </surface>
+        </collision>
+        <collision name="u5_col_fl">
+        <pose>0.150 -0.150 0 0 0 0</pose>
+        <geometry><box><size>0.30 0.30 0.14</size></box></geometry>
+        <surface>
+            <friction><ode><mu>0.25</mu><mu2>0.25</mu2></ode></friction>
+            <bounce><restitution_coefficient>0.02</restitution_coefficient></bounce>
+        </surface>
+        </collision>
+        <collision name="u5_col_fr">
+        <pose>0.150 0.150 0 0 0 0</pose>
+        <geometry><box><size>0.30 0.30 0.14</size></box></geometry>
+        <surface>
+            <friction><ode><mu>0.25</mu><mu2>0.25</mu2></ode></friction>
+            <bounce><restitution_coefficient>0.02</restitution_coefficient></bounce>
+        </surface>
+        </collision>
+        <visual name="u5_hull_vis">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.30352 0.33358 -0.28834 1.5707963 0 0</pose>
+        <geometry>
+            <mesh>
+            <uri>file:///home/pentsinh/usv_demo/swam/Boat_FloatForm_v9_light.STL</uri>
+            <scale>0.0026132 0.0026132 0.0026132</scale>
+            </mesh>
+        </geometry>
+        <material><ambient>0.46 0.34 0.78 1</ambient><diffuse>0.46 0.34 0.78 1</diffuse></material>
+        </visual>
+        <visual name="u5_mag_px_l">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.302 0.160 0.010 0 0 0</pose>
+        <geometry><box><size>0.012 0.060 0.045</size></box></geometry>
+        <material><ambient>0.80 0.12 0.14 1</ambient><diffuse>0.80 0.12 0.14 1</diffuse></material>
+        </visual>
+        <visual name="u5_mag_px_r">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.302 -0.160 0.010 0 0 0</pose>
+        <geometry><box><size>0.012 0.060 0.045</size></box></geometry>
+        <material><ambient>0.80 0.12 0.14 1</ambient><diffuse>0.80 0.12 0.14 1</diffuse></material>
+        </visual>
+        <visual name="u5_mag_nx_l">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.302 0.160 0.010 0 0 0</pose>
+        <geometry><box><size>0.012 0.060 0.045</size></box></geometry>
+        <material><ambient>0.80 0.12 0.14 1</ambient><diffuse>0.80 0.12 0.14 1</diffuse></material>
+        </visual>
+        <visual name="u5_mag_nx_r">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.302 -0.160 0.010 0 0 0</pose>
+        <geometry><box><size>0.012 0.060 0.045</size></box></geometry>
+        <material><ambient>0.80 0.12 0.14 1</ambient><diffuse>0.80 0.12 0.14 1</diffuse></material>
+        </visual>
+        <visual name="u5_mag_py_f">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.160 0.302 0.010 0 0 0</pose>
+        <geometry><box><size>0.060 0.012 0.045</size></box></geometry>
+        <material><ambient>0.80 0.12 0.14 1</ambient><diffuse>0.80 0.12 0.14 1</diffuse></material>
+        </visual>
+        <visual name="u5_mag_py_b">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.160 0.302 0.010 0 0 0</pose>
+        <geometry><box><size>0.060 0.012 0.045</size></box></geometry>
+        <material><ambient>0.80 0.12 0.14 1</ambient><diffuse>0.80 0.12 0.14 1</diffuse></material>
+        </visual>
+        <visual name="u5_mag_ny_f">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.160 -0.302 0.010 0 0 0</pose>
+        <geometry><box><size>0.060 0.012 0.045</size></box></geometry>
+        <material><ambient>0.80 0.12 0.14 1</ambient><diffuse>0.80 0.12 0.14 1</diffuse></material>
+        </visual>
+        <visual name="u5_mag_ny_b">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.160 -0.302 0.010 0 0 0</pose>
+        <geometry><box><size>0.060 0.012 0.045</size></box></geometry>
+        <material><ambient>0.80 0.12 0.14 1</ambient><diffuse>0.80 0.12 0.14 1</diffuse></material>
+        </visual>
+        <visual name="u5_post_0">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.230 0.230 0.1340 0 0 0</pose>
+        <geometry><cylinder><radius>0.010</radius><length>0.1280</length></cylinder></geometry>
+        <material><ambient>0.25 0.27 0.30 1</ambient><diffuse>0.25 0.27 0.30 1</diffuse></material>
+        </visual>
+        <visual name="u5_post_1">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.230 -0.230 0.1340 0 0 0</pose>
+        <geometry><cylinder><radius>0.010</radius><length>0.1280</length></cylinder></geometry>
+        <material><ambient>0.25 0.27 0.30 1</ambient><diffuse>0.25 0.27 0.30 1</diffuse></material>
+        </visual>
+        <visual name="u5_post_2">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.230 -0.230 0.1340 0 0 0</pose>
+        <geometry><cylinder><radius>0.010</radius><length>0.1280</length></cylinder></geometry>
+        <material><ambient>0.25 0.27 0.30 1</ambient><diffuse>0.25 0.27 0.30 1</diffuse></material>
+        </visual>
+        <visual name="u5_post_3">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.230 0.230 0.1340 0 0 0</pose>
+        <geometry><cylinder><radius>0.010</radius><length>0.1280</length></cylinder></geometry>
+        <material><ambient>0.25 0.27 0.30 1</ambient><diffuse>0.25 0.27 0.30 1</diffuse></material>
+        </visual>
+        <visual name="u5_marker_bg">
+        <cast_shadows>false</cast_shadows>
+        <pose>0 0 0.1980 0 0 0</pose>
+        <geometry><box><size>0.5400 0.5400 0.004</size></box></geometry>
+        <material><ambient>0.96 0.96 0.96 1</ambient><diffuse>0.96 0.96 0.96 1</diffuse></material>
+        </visual>
+        <visual name="u5_m5_0">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.1917 0.1917 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u5_m5_1">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.1917 0.1150 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u5_m5_2">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.1917 0.0383 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u5_m5_3">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.1917 -0.0383 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u5_m5_4">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.1917 -0.1150 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u5_m5_5">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.1917 -0.1917 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u5_m5_6">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.1150 0.1917 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u5_m5_7">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.1150 0.1150 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u5_m5_8">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.1150 -0.1917 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u5_m5_9">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.0383 0.1917 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u5_m5_10">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.0383 0.0383 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u5_m5_11">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.0383 -0.0383 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u5_m5_12">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.0383 -0.1917 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u5_m5_13">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.0383 0.1917 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u5_m5_14">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.0383 -0.0383 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u5_m5_15">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.0383 -0.1150 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u5_m5_16">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.0383 -0.1917 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u5_m5_17">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.1150 0.1917 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u5_m5_18">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.1150 -0.0383 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u5_m5_19">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.1150 -0.1917 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u5_m5_20">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.1917 0.1917 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u5_m5_21">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.1917 0.1150 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u5_m5_22">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.1917 0.0383 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u5_m5_23">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.1917 -0.0383 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u5_m5_24">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.1917 -0.1150 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u5_m5_25">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.1917 -0.1917 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+    </link>
+      <link name="u5_thr_left_link">
+        <pose>0.000 0.180 -0.090 0 0 0</pose>
+        <inertial>
+        <mass>0.08</mass>
+        <inertia><ixx>0.0002</ixx><iyy>0.0002</iyy><izz>0.0002</izz></inertia>
+        </inertial>
+        <visual name="u5_thr_left_link_vis">
+        <cast_shadows>false</cast_shadows>
+        <pose>0 0 0 0 1.5708 0</pose>
+        <geometry><cylinder><radius>0.026</radius><length>0.06</length></cylinder></geometry>
+        <material><ambient>0.12 0.12 0.14 1</ambient><diffuse>0.12 0.12 0.14 1</diffuse></material>
+        </visual>
+    </link>
+    <joint name="u5_thr_left_joint" type="revolute">
+        <parent>base_link</parent>
+        <child>u5_thr_left_link</child>
+        <axis>
+        <xyz>1 0 0</xyz>
+        <limit><lower>-1e16</lower><upper>1e16</upper></limit>
+        </axis>
+    </joint>
+      <link name="u5_thr_right_link">
+        <pose>0.000 -0.180 -0.090 0 0 0</pose>
+        <inertial>
+        <mass>0.08</mass>
+        <inertia><ixx>0.0002</ixx><iyy>0.0002</iyy><izz>0.0002</izz></inertia>
+        </inertial>
+        <visual name="u5_thr_right_link_vis">
+        <cast_shadows>false</cast_shadows>
+        <pose>0 0 0 0 1.5708 0</pose>
+        <geometry><cylinder><radius>0.026</radius><length>0.06</length></cylinder></geometry>
+        <material><ambient>0.12 0.12 0.14 1</ambient><diffuse>0.12 0.12 0.14 1</diffuse></material>
+        </visual>
+    </link>
+    <joint name="u5_thr_right_joint" type="revolute">
+        <parent>base_link</parent>
+        <child>u5_thr_right_link</child>
+        <axis>
+        <xyz>1 0 0</xyz>
+        <limit><lower>-1e16</lower><upper>1e16</upper></limit>
+        </axis>
+    </joint>
+      <link name="u5_thr_front_link">
+        <pose>0.180 0.000 -0.090 0 0 0</pose>
+        <inertial>
+        <mass>0.08</mass>
+        <inertia><ixx>0.0002</ixx><iyy>0.0002</iyy><izz>0.0002</izz></inertia>
+        </inertial>
+        <visual name="u5_thr_front_link_vis">
+        <cast_shadows>false</cast_shadows>
+        <pose>0 0 0 1.5708 0 0</pose>
+        <geometry><cylinder><radius>0.026</radius><length>0.06</length></cylinder></geometry>
+        <material><ambient>0.12 0.12 0.14 1</ambient><diffuse>0.12 0.12 0.14 1</diffuse></material>
+        </visual>
+    </link>
+    <joint name="u5_thr_front_joint" type="revolute">
+        <parent>base_link</parent>
+        <child>u5_thr_front_link</child>
+        <axis>
+        <xyz>0 1 0</xyz>
+        <limit><lower>-1e16</lower><upper>1e16</upper></limit>
+        </axis>
+    </joint>
+      <link name="u5_thr_rear_link">
+        <pose>-0.180 0.000 -0.090 0 0 0</pose>
+        <inertial>
+        <mass>0.08</mass>
+        <inertia><ixx>0.0002</ixx><iyy>0.0002</iyy><izz>0.0002</izz></inertia>
+        </inertial>
+        <visual name="u5_thr_rear_link_vis">
+        <cast_shadows>false</cast_shadows>
+        <pose>0 0 0 1.5708 0 0</pose>
+        <geometry><cylinder><radius>0.026</radius><length>0.06</length></cylinder></geometry>
+        <material><ambient>0.12 0.12 0.14 1</ambient><diffuse>0.12 0.12 0.14 1</diffuse></material>
+        </visual>
+    </link>
+    <joint name="u5_thr_rear_joint" type="revolute">
+        <parent>base_link</parent>
+        <child>u5_thr_rear_link</child>
+        <axis>
+        <xyz>0 1 0</xyz>
+        <limit><lower>-1e16</lower><upper>1e16</upper></limit>
+        </axis>
+    </joint>
+    <plugin filename="gz-sim-hydrodynamics-system"
+            name="gz::sim::systems::Hydrodynamics">
+        <link_name>base_link</link_name>
+        <xU>-10.0</xU><yV>-10.0</yV><zW>-40.0</zW>
+        <kP>-22.0</kP><mQ>-22.0</mQ><nR>-5.5</nR>
+        <xUabsU>-8.0</xUabsU><yVabsV>-8.0</yVabsV><zWabsW>-30.0</zWabsW>
+        <kPabsP>-15.0</kPabsP><mQabsQ>-15.0</mQabsQ><nRabsR>-4.0</nRabsR>
+    </plugin>
+      <plugin filename="gz-sim-thruster-system"
+            name="gz::sim::systems::Thruster">
+        <namespace>swarm</namespace>
+        <joint_name>u5_thr_left_joint</joint_name>
+        <topic>usv_5/thruster_left</topic>
+        <use_angvel_cmd>false</use_angvel_cmd>
+        <velocity_control>true</velocity_control>
+        <fluid_density>1000</fluid_density>
+        <propeller_diameter>0.08</propeller_diameter>
+    </plugin>
+      <plugin filename="gz-sim-thruster-system"
+            name="gz::sim::systems::Thruster">
+        <namespace>swarm</namespace>
+        <joint_name>u5_thr_right_joint</joint_name>
+        <topic>usv_5/thruster_right</topic>
+        <use_angvel_cmd>false</use_angvel_cmd>
+        <velocity_control>true</velocity_control>
+        <fluid_density>1000</fluid_density>
+        <propeller_diameter>0.08</propeller_diameter>
+    </plugin>
+      <plugin filename="gz-sim-thruster-system"
+            name="gz::sim::systems::Thruster">
+        <namespace>swarm</namespace>
+        <joint_name>u5_thr_front_joint</joint_name>
+        <topic>usv_5/thruster_front</topic>
+        <use_angvel_cmd>false</use_angvel_cmd>
+        <velocity_control>true</velocity_control>
+        <fluid_density>1000</fluid_density>
+        <propeller_diameter>0.08</propeller_diameter>
+    </plugin>
+      <plugin filename="gz-sim-thruster-system"
+            name="gz::sim::systems::Thruster">
+        <namespace>swarm</namespace>
+        <joint_name>u5_thr_rear_joint</joint_name>
+        <topic>usv_5/thruster_rear</topic>
+        <use_angvel_cmd>false</use_angvel_cmd>
+        <velocity_control>true</velocity_control>
+        <fluid_density>1000</fluid_density>
+        <propeller_diameter>0.08</propeller_diameter>
+    </plugin>
+    <plugin filename="gz-sim-odometry-publisher-system"
+            name="gz::sim::systems::OdometryPublisher">
+        <odom_frame>world</odom_frame>
+        <robot_base_frame>usv_5/base_link</robot_base_frame>
+        <odom_topic>/swarm/usv_5/gt_odom</odom_topic>
+        <odom_publish_frequency>50</odom_publish_frequency>
+        <dimensions>3</dimensions>
+    </plugin>
+    </model>
+
+    <model name="usv_6">
+    <pose>3.279 3.354 0.02 0 0 -1.3248</pose>
+    <link name="base_link">
+        <inertial>
+        <pose>0 0 -0.18 0 0 0</pose>
+        <mass>12.0</mass>
+        <inertia>
+            <ixx>0.80</ixx><iyy>0.80</iyy><izz>0.90</izz>
+            <ixy>0</ixy><ixz>0</ixz><iyz>0</iyz>
+        </inertia>
+        </inertial>
+        <collision name="u6_col_bl">
+        <pose>-0.150 -0.150 0 0 0 0</pose>
+        <geometry><box><size>0.30 0.30 0.14</size></box></geometry>
+        <surface>
+            <friction><ode><mu>0.25</mu><mu2>0.25</mu2></ode></friction>
+            <bounce><restitution_coefficient>0.02</restitution_coefficient></bounce>
+        </surface>
+        </collision>
+        <collision name="u6_col_br">
+        <pose>-0.150 0.150 0 0 0 0</pose>
+        <geometry><box><size>0.30 0.30 0.14</size></box></geometry>
+        <surface>
+            <friction><ode><mu>0.25</mu><mu2>0.25</mu2></ode></friction>
+            <bounce><restitution_coefficient>0.02</restitution_coefficient></bounce>
+        </surface>
+        </collision>
+        <collision name="u6_col_fl">
+        <pose>0.150 -0.150 0 0 0 0</pose>
+        <geometry><box><size>0.30 0.30 0.14</size></box></geometry>
+        <surface>
+            <friction><ode><mu>0.25</mu><mu2>0.25</mu2></ode></friction>
+            <bounce><restitution_coefficient>0.02</restitution_coefficient></bounce>
+        </surface>
+        </collision>
+        <collision name="u6_col_fr">
+        <pose>0.150 0.150 0 0 0 0</pose>
+        <geometry><box><size>0.30 0.30 0.14</size></box></geometry>
+        <surface>
+            <friction><ode><mu>0.25</mu><mu2>0.25</mu2></ode></friction>
+            <bounce><restitution_coefficient>0.02</restitution_coefficient></bounce>
+        </surface>
+        </collision>
+        <visual name="u6_hull_vis">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.30352 0.33358 -0.28834 1.5707963 0 0</pose>
+        <geometry>
+            <mesh>
+            <uri>file:///home/pentsinh/usv_demo/swam/Boat_FloatForm_v9_light.STL</uri>
+            <scale>0.0026132 0.0026132 0.0026132</scale>
+            </mesh>
+        </geometry>
+        <material><ambient>0.16 0.68 0.72 1</ambient><diffuse>0.16 0.68 0.72 1</diffuse></material>
+        </visual>
+        <visual name="u6_mag_px_l">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.302 0.160 0.010 0 0 0</pose>
+        <geometry><box><size>0.012 0.060 0.045</size></box></geometry>
+        <material><ambient>0.80 0.12 0.14 1</ambient><diffuse>0.80 0.12 0.14 1</diffuse></material>
+        </visual>
+        <visual name="u6_mag_px_r">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.302 -0.160 0.010 0 0 0</pose>
+        <geometry><box><size>0.012 0.060 0.045</size></box></geometry>
+        <material><ambient>0.80 0.12 0.14 1</ambient><diffuse>0.80 0.12 0.14 1</diffuse></material>
+        </visual>
+        <visual name="u6_mag_nx_l">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.302 0.160 0.010 0 0 0</pose>
+        <geometry><box><size>0.012 0.060 0.045</size></box></geometry>
+        <material><ambient>0.80 0.12 0.14 1</ambient><diffuse>0.80 0.12 0.14 1</diffuse></material>
+        </visual>
+        <visual name="u6_mag_nx_r">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.302 -0.160 0.010 0 0 0</pose>
+        <geometry><box><size>0.012 0.060 0.045</size></box></geometry>
+        <material><ambient>0.80 0.12 0.14 1</ambient><diffuse>0.80 0.12 0.14 1</diffuse></material>
+        </visual>
+        <visual name="u6_mag_py_f">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.160 0.302 0.010 0 0 0</pose>
+        <geometry><box><size>0.060 0.012 0.045</size></box></geometry>
+        <material><ambient>0.80 0.12 0.14 1</ambient><diffuse>0.80 0.12 0.14 1</diffuse></material>
+        </visual>
+        <visual name="u6_mag_py_b">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.160 0.302 0.010 0 0 0</pose>
+        <geometry><box><size>0.060 0.012 0.045</size></box></geometry>
+        <material><ambient>0.80 0.12 0.14 1</ambient><diffuse>0.80 0.12 0.14 1</diffuse></material>
+        </visual>
+        <visual name="u6_mag_ny_f">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.160 -0.302 0.010 0 0 0</pose>
+        <geometry><box><size>0.060 0.012 0.045</size></box></geometry>
+        <material><ambient>0.80 0.12 0.14 1</ambient><diffuse>0.80 0.12 0.14 1</diffuse></material>
+        </visual>
+        <visual name="u6_mag_ny_b">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.160 -0.302 0.010 0 0 0</pose>
+        <geometry><box><size>0.060 0.012 0.045</size></box></geometry>
+        <material><ambient>0.80 0.12 0.14 1</ambient><diffuse>0.80 0.12 0.14 1</diffuse></material>
+        </visual>
+        <visual name="u6_post_0">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.230 0.230 0.1340 0 0 0</pose>
+        <geometry><cylinder><radius>0.010</radius><length>0.1280</length></cylinder></geometry>
+        <material><ambient>0.25 0.27 0.30 1</ambient><diffuse>0.25 0.27 0.30 1</diffuse></material>
+        </visual>
+        <visual name="u6_post_1">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.230 -0.230 0.1340 0 0 0</pose>
+        <geometry><cylinder><radius>0.010</radius><length>0.1280</length></cylinder></geometry>
+        <material><ambient>0.25 0.27 0.30 1</ambient><diffuse>0.25 0.27 0.30 1</diffuse></material>
+        </visual>
+        <visual name="u6_post_2">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.230 -0.230 0.1340 0 0 0</pose>
+        <geometry><cylinder><radius>0.010</radius><length>0.1280</length></cylinder></geometry>
+        <material><ambient>0.25 0.27 0.30 1</ambient><diffuse>0.25 0.27 0.30 1</diffuse></material>
+        </visual>
+        <visual name="u6_post_3">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.230 0.230 0.1340 0 0 0</pose>
+        <geometry><cylinder><radius>0.010</radius><length>0.1280</length></cylinder></geometry>
+        <material><ambient>0.25 0.27 0.30 1</ambient><diffuse>0.25 0.27 0.30 1</diffuse></material>
+        </visual>
+        <visual name="u6_marker_bg">
+        <cast_shadows>false</cast_shadows>
+        <pose>0 0 0.1980 0 0 0</pose>
+        <geometry><box><size>0.5400 0.5400 0.004</size></box></geometry>
+        <material><ambient>0.96 0.96 0.96 1</ambient><diffuse>0.96 0.96 0.96 1</diffuse></material>
+        </visual>
+        <visual name="u6_m6_0">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.1917 0.1917 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u6_m6_1">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.1917 0.1150 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u6_m6_2">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.1917 0.0383 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u6_m6_3">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.1917 -0.0383 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u6_m6_4">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.1917 -0.1150 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u6_m6_5">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.1917 -0.1917 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u6_m6_6">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.1150 0.1917 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u6_m6_7">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.1150 0.0383 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u6_m6_8">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.1150 -0.0383 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u6_m6_9">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.1150 -0.1917 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u6_m6_10">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.0383 0.1917 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u6_m6_11">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.0383 -0.1150 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u6_m6_12">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.0383 -0.1917 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u6_m6_13">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.0383 0.1917 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u6_m6_14">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.0383 0.1150 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u6_m6_15">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.0383 0.0383 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u6_m6_16">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.0383 -0.1150 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u6_m6_17">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.0383 -0.1917 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u6_m6_18">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.1150 0.1917 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u6_m6_19">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.1150 -0.1150 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u6_m6_20">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.1150 -0.1917 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u6_m6_21">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.1917 0.1917 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u6_m6_22">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.1917 0.1150 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u6_m6_23">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.1917 0.0383 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u6_m6_24">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.1917 -0.0383 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u6_m6_25">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.1917 -0.1150 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u6_m6_26">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.1917 -0.1917 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+    </link>
+      <link name="u6_thr_left_link">
+        <pose>0.000 0.180 -0.090 0 0 0</pose>
+        <inertial>
+        <mass>0.08</mass>
+        <inertia><ixx>0.0002</ixx><iyy>0.0002</iyy><izz>0.0002</izz></inertia>
+        </inertial>
+        <visual name="u6_thr_left_link_vis">
+        <cast_shadows>false</cast_shadows>
+        <pose>0 0 0 0 1.5708 0</pose>
+        <geometry><cylinder><radius>0.026</radius><length>0.06</length></cylinder></geometry>
+        <material><ambient>0.12 0.12 0.14 1</ambient><diffuse>0.12 0.12 0.14 1</diffuse></material>
+        </visual>
+    </link>
+    <joint name="u6_thr_left_joint" type="revolute">
+        <parent>base_link</parent>
+        <child>u6_thr_left_link</child>
+        <axis>
+        <xyz>1 0 0</xyz>
+        <limit><lower>-1e16</lower><upper>1e16</upper></limit>
+        </axis>
+    </joint>
+      <link name="u6_thr_right_link">
+        <pose>0.000 -0.180 -0.090 0 0 0</pose>
+        <inertial>
+        <mass>0.08</mass>
+        <inertia><ixx>0.0002</ixx><iyy>0.0002</iyy><izz>0.0002</izz></inertia>
+        </inertial>
+        <visual name="u6_thr_right_link_vis">
+        <cast_shadows>false</cast_shadows>
+        <pose>0 0 0 0 1.5708 0</pose>
+        <geometry><cylinder><radius>0.026</radius><length>0.06</length></cylinder></geometry>
+        <material><ambient>0.12 0.12 0.14 1</ambient><diffuse>0.12 0.12 0.14 1</diffuse></material>
+        </visual>
+    </link>
+    <joint name="u6_thr_right_joint" type="revolute">
+        <parent>base_link</parent>
+        <child>u6_thr_right_link</child>
+        <axis>
+        <xyz>1 0 0</xyz>
+        <limit><lower>-1e16</lower><upper>1e16</upper></limit>
+        </axis>
+    </joint>
+      <link name="u6_thr_front_link">
+        <pose>0.180 0.000 -0.090 0 0 0</pose>
+        <inertial>
+        <mass>0.08</mass>
+        <inertia><ixx>0.0002</ixx><iyy>0.0002</iyy><izz>0.0002</izz></inertia>
+        </inertial>
+        <visual name="u6_thr_front_link_vis">
+        <cast_shadows>false</cast_shadows>
+        <pose>0 0 0 1.5708 0 0</pose>
+        <geometry><cylinder><radius>0.026</radius><length>0.06</length></cylinder></geometry>
+        <material><ambient>0.12 0.12 0.14 1</ambient><diffuse>0.12 0.12 0.14 1</diffuse></material>
+        </visual>
+    </link>
+    <joint name="u6_thr_front_joint" type="revolute">
+        <parent>base_link</parent>
+        <child>u6_thr_front_link</child>
+        <axis>
+        <xyz>0 1 0</xyz>
+        <limit><lower>-1e16</lower><upper>1e16</upper></limit>
+        </axis>
+    </joint>
+      <link name="u6_thr_rear_link">
+        <pose>-0.180 0.000 -0.090 0 0 0</pose>
+        <inertial>
+        <mass>0.08</mass>
+        <inertia><ixx>0.0002</ixx><iyy>0.0002</iyy><izz>0.0002</izz></inertia>
+        </inertial>
+        <visual name="u6_thr_rear_link_vis">
+        <cast_shadows>false</cast_shadows>
+        <pose>0 0 0 1.5708 0 0</pose>
+        <geometry><cylinder><radius>0.026</radius><length>0.06</length></cylinder></geometry>
+        <material><ambient>0.12 0.12 0.14 1</ambient><diffuse>0.12 0.12 0.14 1</diffuse></material>
+        </visual>
+    </link>
+    <joint name="u6_thr_rear_joint" type="revolute">
+        <parent>base_link</parent>
+        <child>u6_thr_rear_link</child>
+        <axis>
+        <xyz>0 1 0</xyz>
+        <limit><lower>-1e16</lower><upper>1e16</upper></limit>
+        </axis>
+    </joint>
+    <plugin filename="gz-sim-hydrodynamics-system"
+            name="gz::sim::systems::Hydrodynamics">
+        <link_name>base_link</link_name>
+        <xU>-10.0</xU><yV>-10.0</yV><zW>-40.0</zW>
+        <kP>-22.0</kP><mQ>-22.0</mQ><nR>-5.5</nR>
+        <xUabsU>-8.0</xUabsU><yVabsV>-8.0</yVabsV><zWabsW>-30.0</zWabsW>
+        <kPabsP>-15.0</kPabsP><mQabsQ>-15.0</mQabsQ><nRabsR>-4.0</nRabsR>
+    </plugin>
+      <plugin filename="gz-sim-thruster-system"
+            name="gz::sim::systems::Thruster">
+        <namespace>swarm</namespace>
+        <joint_name>u6_thr_left_joint</joint_name>
+        <topic>usv_6/thruster_left</topic>
+        <use_angvel_cmd>false</use_angvel_cmd>
+        <velocity_control>true</velocity_control>
+        <fluid_density>1000</fluid_density>
+        <propeller_diameter>0.08</propeller_diameter>
+    </plugin>
+      <plugin filename="gz-sim-thruster-system"
+            name="gz::sim::systems::Thruster">
+        <namespace>swarm</namespace>
+        <joint_name>u6_thr_right_joint</joint_name>
+        <topic>usv_6/thruster_right</topic>
+        <use_angvel_cmd>false</use_angvel_cmd>
+        <velocity_control>true</velocity_control>
+        <fluid_density>1000</fluid_density>
+        <propeller_diameter>0.08</propeller_diameter>
+    </plugin>
+      <plugin filename="gz-sim-thruster-system"
+            name="gz::sim::systems::Thruster">
+        <namespace>swarm</namespace>
+        <joint_name>u6_thr_front_joint</joint_name>
+        <topic>usv_6/thruster_front</topic>
+        <use_angvel_cmd>false</use_angvel_cmd>
+        <velocity_control>true</velocity_control>
+        <fluid_density>1000</fluid_density>
+        <propeller_diameter>0.08</propeller_diameter>
+    </plugin>
+      <plugin filename="gz-sim-thruster-system"
+            name="gz::sim::systems::Thruster">
+        <namespace>swarm</namespace>
+        <joint_name>u6_thr_rear_joint</joint_name>
+        <topic>usv_6/thruster_rear</topic>
+        <use_angvel_cmd>false</use_angvel_cmd>
+        <velocity_control>true</velocity_control>
+        <fluid_density>1000</fluid_density>
+        <propeller_diameter>0.08</propeller_diameter>
+    </plugin>
+    <plugin filename="gz-sim-odometry-publisher-system"
+            name="gz::sim::systems::OdometryPublisher">
+        <odom_frame>world</odom_frame>
+        <robot_base_frame>usv_6/base_link</robot_base_frame>
+        <odom_topic>/swarm/usv_6/gt_odom</odom_topic>
+        <odom_publish_frequency>50</odom_publish_frequency>
+        <dimensions>3</dimensions>
+    </plugin>
+    </model>
+
+    <model name="usv_7">
+    <pose>7.218 3.901 0.02 0 0 -1.4434</pose>
+    <link name="base_link">
+        <inertial>
+        <pose>0 0 -0.18 0 0 0</pose>
+        <mass>12.0</mass>
+        <inertia>
+            <ixx>0.80</ixx><iyy>0.80</iyy><izz>0.90</izz>
+            <ixy>0</ixy><ixz>0</ixz><iyz>0</iyz>
+        </inertia>
+        </inertial>
+        <collision name="u7_col_bl">
+        <pose>-0.150 -0.150 0 0 0 0</pose>
+        <geometry><box><size>0.30 0.30 0.14</size></box></geometry>
+        <surface>
+            <friction><ode><mu>0.25</mu><mu2>0.25</mu2></ode></friction>
+            <bounce><restitution_coefficient>0.02</restitution_coefficient></bounce>
+        </surface>
+        </collision>
+        <collision name="u7_col_br">
+        <pose>-0.150 0.150 0 0 0 0</pose>
+        <geometry><box><size>0.30 0.30 0.14</size></box></geometry>
+        <surface>
+            <friction><ode><mu>0.25</mu><mu2>0.25</mu2></ode></friction>
+            <bounce><restitution_coefficient>0.02</restitution_coefficient></bounce>
+        </surface>
+        </collision>
+        <collision name="u7_col_fl">
+        <pose>0.150 -0.150 0 0 0 0</pose>
+        <geometry><box><size>0.30 0.30 0.14</size></box></geometry>
+        <surface>
+            <friction><ode><mu>0.25</mu><mu2>0.25</mu2></ode></friction>
+            <bounce><restitution_coefficient>0.02</restitution_coefficient></bounce>
+        </surface>
+        </collision>
+        <collision name="u7_col_fr">
+        <pose>0.150 0.150 0 0 0 0</pose>
+        <geometry><box><size>0.30 0.30 0.14</size></box></geometry>
+        <surface>
+            <friction><ode><mu>0.25</mu><mu2>0.25</mu2></ode></friction>
+            <bounce><restitution_coefficient>0.02</restitution_coefficient></bounce>
+        </surface>
+        </collision>
+        <visual name="u7_hull_vis">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.30352 0.33358 -0.28834 1.5707963 0 0</pose>
+        <geometry>
+            <mesh>
+            <uri>file:///home/pentsinh/usv_demo/swam/Boat_FloatForm_v9_light.STL</uri>
+            <scale>0.0026132 0.0026132 0.0026132</scale>
+            </mesh>
+        </geometry>
+        <material><ambient>0.78 0.30 0.24 1</ambient><diffuse>0.78 0.30 0.24 1</diffuse></material>
+        </visual>
+        <visual name="u7_mag_px_l">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.302 0.160 0.010 0 0 0</pose>
+        <geometry><box><size>0.012 0.060 0.045</size></box></geometry>
+        <material><ambient>0.80 0.12 0.14 1</ambient><diffuse>0.80 0.12 0.14 1</diffuse></material>
+        </visual>
+        <visual name="u7_mag_px_r">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.302 -0.160 0.010 0 0 0</pose>
+        <geometry><box><size>0.012 0.060 0.045</size></box></geometry>
+        <material><ambient>0.80 0.12 0.14 1</ambient><diffuse>0.80 0.12 0.14 1</diffuse></material>
+        </visual>
+        <visual name="u7_mag_nx_l">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.302 0.160 0.010 0 0 0</pose>
+        <geometry><box><size>0.012 0.060 0.045</size></box></geometry>
+        <material><ambient>0.80 0.12 0.14 1</ambient><diffuse>0.80 0.12 0.14 1</diffuse></material>
+        </visual>
+        <visual name="u7_mag_nx_r">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.302 -0.160 0.010 0 0 0</pose>
+        <geometry><box><size>0.012 0.060 0.045</size></box></geometry>
+        <material><ambient>0.80 0.12 0.14 1</ambient><diffuse>0.80 0.12 0.14 1</diffuse></material>
+        </visual>
+        <visual name="u7_mag_py_f">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.160 0.302 0.010 0 0 0</pose>
+        <geometry><box><size>0.060 0.012 0.045</size></box></geometry>
+        <material><ambient>0.80 0.12 0.14 1</ambient><diffuse>0.80 0.12 0.14 1</diffuse></material>
+        </visual>
+        <visual name="u7_mag_py_b">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.160 0.302 0.010 0 0 0</pose>
+        <geometry><box><size>0.060 0.012 0.045</size></box></geometry>
+        <material><ambient>0.80 0.12 0.14 1</ambient><diffuse>0.80 0.12 0.14 1</diffuse></material>
+        </visual>
+        <visual name="u7_mag_ny_f">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.160 -0.302 0.010 0 0 0</pose>
+        <geometry><box><size>0.060 0.012 0.045</size></box></geometry>
+        <material><ambient>0.80 0.12 0.14 1</ambient><diffuse>0.80 0.12 0.14 1</diffuse></material>
+        </visual>
+        <visual name="u7_mag_ny_b">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.160 -0.302 0.010 0 0 0</pose>
+        <geometry><box><size>0.060 0.012 0.045</size></box></geometry>
+        <material><ambient>0.80 0.12 0.14 1</ambient><diffuse>0.80 0.12 0.14 1</diffuse></material>
+        </visual>
+        <visual name="u7_post_0">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.230 0.230 0.1340 0 0 0</pose>
+        <geometry><cylinder><radius>0.010</radius><length>0.1280</length></cylinder></geometry>
+        <material><ambient>0.25 0.27 0.30 1</ambient><diffuse>0.25 0.27 0.30 1</diffuse></material>
+        </visual>
+        <visual name="u7_post_1">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.230 -0.230 0.1340 0 0 0</pose>
+        <geometry><cylinder><radius>0.010</radius><length>0.1280</length></cylinder></geometry>
+        <material><ambient>0.25 0.27 0.30 1</ambient><diffuse>0.25 0.27 0.30 1</diffuse></material>
+        </visual>
+        <visual name="u7_post_2">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.230 -0.230 0.1340 0 0 0</pose>
+        <geometry><cylinder><radius>0.010</radius><length>0.1280</length></cylinder></geometry>
+        <material><ambient>0.25 0.27 0.30 1</ambient><diffuse>0.25 0.27 0.30 1</diffuse></material>
+        </visual>
+        <visual name="u7_post_3">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.230 0.230 0.1340 0 0 0</pose>
+        <geometry><cylinder><radius>0.010</radius><length>0.1280</length></cylinder></geometry>
+        <material><ambient>0.25 0.27 0.30 1</ambient><diffuse>0.25 0.27 0.30 1</diffuse></material>
+        </visual>
+        <visual name="u7_marker_bg">
+        <cast_shadows>false</cast_shadows>
+        <pose>0 0 0.1980 0 0 0</pose>
+        <geometry><box><size>0.5400 0.5400 0.004</size></box></geometry>
+        <material><ambient>0.96 0.96 0.96 1</ambient><diffuse>0.96 0.96 0.96 1</diffuse></material>
+        </visual>
+        <visual name="u7_m7_0">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.1917 0.1917 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u7_m7_1">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.1917 0.1150 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u7_m7_2">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.1917 0.0383 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u7_m7_3">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.1917 -0.0383 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u7_m7_4">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.1917 -0.1150 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u7_m7_5">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.1917 -0.1917 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u7_m7_6">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.1150 0.1917 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u7_m7_7">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.1150 -0.0383 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u7_m7_8">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.1150 -0.1150 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u7_m7_9">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.1150 -0.1917 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u7_m7_10">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.0383 0.1917 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u7_m7_11">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.0383 0.1150 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u7_m7_12">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.0383 -0.0383 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u7_m7_13">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.0383 -0.1150 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u7_m7_14">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.0383 -0.1917 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u7_m7_15">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.0383 0.1917 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u7_m7_16">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.0383 -0.1917 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u7_m7_17">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.1150 0.1917 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u7_m7_18">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.1150 0.1150 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u7_m7_19">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.1150 0.0383 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u7_m7_20">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.1150 -0.1150 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u7_m7_21">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.1150 -0.1917 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u7_m7_22">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.1917 0.1917 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u7_m7_23">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.1917 0.1150 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u7_m7_24">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.1917 0.0383 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u7_m7_25">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.1917 -0.0383 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u7_m7_26">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.1917 -0.1150 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u7_m7_27">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.1917 -0.1917 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+    </link>
+      <link name="u7_thr_left_link">
+        <pose>0.000 0.180 -0.090 0 0 0</pose>
+        <inertial>
+        <mass>0.08</mass>
+        <inertia><ixx>0.0002</ixx><iyy>0.0002</iyy><izz>0.0002</izz></inertia>
+        </inertial>
+        <visual name="u7_thr_left_link_vis">
+        <cast_shadows>false</cast_shadows>
+        <pose>0 0 0 0 1.5708 0</pose>
+        <geometry><cylinder><radius>0.026</radius><length>0.06</length></cylinder></geometry>
+        <material><ambient>0.12 0.12 0.14 1</ambient><diffuse>0.12 0.12 0.14 1</diffuse></material>
+        </visual>
+    </link>
+    <joint name="u7_thr_left_joint" type="revolute">
+        <parent>base_link</parent>
+        <child>u7_thr_left_link</child>
+        <axis>
+        <xyz>1 0 0</xyz>
+        <limit><lower>-1e16</lower><upper>1e16</upper></limit>
+        </axis>
+    </joint>
+      <link name="u7_thr_right_link">
+        <pose>0.000 -0.180 -0.090 0 0 0</pose>
+        <inertial>
+        <mass>0.08</mass>
+        <inertia><ixx>0.0002</ixx><iyy>0.0002</iyy><izz>0.0002</izz></inertia>
+        </inertial>
+        <visual name="u7_thr_right_link_vis">
+        <cast_shadows>false</cast_shadows>
+        <pose>0 0 0 0 1.5708 0</pose>
+        <geometry><cylinder><radius>0.026</radius><length>0.06</length></cylinder></geometry>
+        <material><ambient>0.12 0.12 0.14 1</ambient><diffuse>0.12 0.12 0.14 1</diffuse></material>
+        </visual>
+    </link>
+    <joint name="u7_thr_right_joint" type="revolute">
+        <parent>base_link</parent>
+        <child>u7_thr_right_link</child>
+        <axis>
+        <xyz>1 0 0</xyz>
+        <limit><lower>-1e16</lower><upper>1e16</upper></limit>
+        </axis>
+    </joint>
+      <link name="u7_thr_front_link">
+        <pose>0.180 0.000 -0.090 0 0 0</pose>
+        <inertial>
+        <mass>0.08</mass>
+        <inertia><ixx>0.0002</ixx><iyy>0.0002</iyy><izz>0.0002</izz></inertia>
+        </inertial>
+        <visual name="u7_thr_front_link_vis">
+        <cast_shadows>false</cast_shadows>
+        <pose>0 0 0 1.5708 0 0</pose>
+        <geometry><cylinder><radius>0.026</radius><length>0.06</length></cylinder></geometry>
+        <material><ambient>0.12 0.12 0.14 1</ambient><diffuse>0.12 0.12 0.14 1</diffuse></material>
+        </visual>
+    </link>
+    <joint name="u7_thr_front_joint" type="revolute">
+        <parent>base_link</parent>
+        <child>u7_thr_front_link</child>
+        <axis>
+        <xyz>0 1 0</xyz>
+        <limit><lower>-1e16</lower><upper>1e16</upper></limit>
+        </axis>
+    </joint>
+      <link name="u7_thr_rear_link">
+        <pose>-0.180 0.000 -0.090 0 0 0</pose>
+        <inertial>
+        <mass>0.08</mass>
+        <inertia><ixx>0.0002</ixx><iyy>0.0002</iyy><izz>0.0002</izz></inertia>
+        </inertial>
+        <visual name="u7_thr_rear_link_vis">
+        <cast_shadows>false</cast_shadows>
+        <pose>0 0 0 1.5708 0 0</pose>
+        <geometry><cylinder><radius>0.026</radius><length>0.06</length></cylinder></geometry>
+        <material><ambient>0.12 0.12 0.14 1</ambient><diffuse>0.12 0.12 0.14 1</diffuse></material>
+        </visual>
+    </link>
+    <joint name="u7_thr_rear_joint" type="revolute">
+        <parent>base_link</parent>
+        <child>u7_thr_rear_link</child>
+        <axis>
+        <xyz>0 1 0</xyz>
+        <limit><lower>-1e16</lower><upper>1e16</upper></limit>
+        </axis>
+    </joint>
+    <plugin filename="gz-sim-hydrodynamics-system"
+            name="gz::sim::systems::Hydrodynamics">
+        <link_name>base_link</link_name>
+        <xU>-10.0</xU><yV>-10.0</yV><zW>-40.0</zW>
+        <kP>-22.0</kP><mQ>-22.0</mQ><nR>-5.5</nR>
+        <xUabsU>-8.0</xUabsU><yVabsV>-8.0</yVabsV><zWabsW>-30.0</zWabsW>
+        <kPabsP>-15.0</kPabsP><mQabsQ>-15.0</mQabsQ><nRabsR>-4.0</nRabsR>
+    </plugin>
+      <plugin filename="gz-sim-thruster-system"
+            name="gz::sim::systems::Thruster">
+        <namespace>swarm</namespace>
+        <joint_name>u7_thr_left_joint</joint_name>
+        <topic>usv_7/thruster_left</topic>
+        <use_angvel_cmd>false</use_angvel_cmd>
+        <velocity_control>true</velocity_control>
+        <fluid_density>1000</fluid_density>
+        <propeller_diameter>0.08</propeller_diameter>
+    </plugin>
+      <plugin filename="gz-sim-thruster-system"
+            name="gz::sim::systems::Thruster">
+        <namespace>swarm</namespace>
+        <joint_name>u7_thr_right_joint</joint_name>
+        <topic>usv_7/thruster_right</topic>
+        <use_angvel_cmd>false</use_angvel_cmd>
+        <velocity_control>true</velocity_control>
+        <fluid_density>1000</fluid_density>
+        <propeller_diameter>0.08</propeller_diameter>
+    </plugin>
+      <plugin filename="gz-sim-thruster-system"
+            name="gz::sim::systems::Thruster">
+        <namespace>swarm</namespace>
+        <joint_name>u7_thr_front_joint</joint_name>
+        <topic>usv_7/thruster_front</topic>
+        <use_angvel_cmd>false</use_angvel_cmd>
+        <velocity_control>true</velocity_control>
+        <fluid_density>1000</fluid_density>
+        <propeller_diameter>0.08</propeller_diameter>
+    </plugin>
+      <plugin filename="gz-sim-thruster-system"
+            name="gz::sim::systems::Thruster">
+        <namespace>swarm</namespace>
+        <joint_name>u7_thr_rear_joint</joint_name>
+        <topic>usv_7/thruster_rear</topic>
+        <use_angvel_cmd>false</use_angvel_cmd>
+        <velocity_control>true</velocity_control>
+        <fluid_density>1000</fluid_density>
+        <propeller_diameter>0.08</propeller_diameter>
+    </plugin>
+    <plugin filename="gz-sim-odometry-publisher-system"
+            name="gz::sim::systems::OdometryPublisher">
+        <odom_frame>world</odom_frame>
+        <robot_base_frame>usv_7/base_link</robot_base_frame>
+        <odom_topic>/swarm/usv_7/gt_odom</odom_topic>
+        <odom_publish_frequency>50</odom_publish_frequency>
+        <dimensions>3</dimensions>
+    </plugin>
+    </model>
+
+    <model name="usv_8">
+    <pose>1.616 3.695 0.02 0 0 1.3270</pose>
+    <link name="base_link">
+        <inertial>
+        <pose>0 0 -0.18 0 0 0</pose>
+        <mass>12.0</mass>
+        <inertia>
+            <ixx>0.80</ixx><iyy>0.80</iyy><izz>0.90</izz>
+            <ixy>0</ixy><ixz>0</ixz><iyz>0</iyz>
+        </inertia>
+        </inertial>
+        <collision name="u8_col_bl">
+        <pose>-0.150 -0.150 0 0 0 0</pose>
+        <geometry><box><size>0.30 0.30 0.14</size></box></geometry>
+        <surface>
+            <friction><ode><mu>0.25</mu><mu2>0.25</mu2></ode></friction>
+            <bounce><restitution_coefficient>0.02</restitution_coefficient></bounce>
+        </surface>
+        </collision>
+        <collision name="u8_col_br">
+        <pose>-0.150 0.150 0 0 0 0</pose>
+        <geometry><box><size>0.30 0.30 0.14</size></box></geometry>
+        <surface>
+            <friction><ode><mu>0.25</mu><mu2>0.25</mu2></ode></friction>
+            <bounce><restitution_coefficient>0.02</restitution_coefficient></bounce>
+        </surface>
+        </collision>
+        <collision name="u8_col_fl">
+        <pose>0.150 -0.150 0 0 0 0</pose>
+        <geometry><box><size>0.30 0.30 0.14</size></box></geometry>
+        <surface>
+            <friction><ode><mu>0.25</mu><mu2>0.25</mu2></ode></friction>
+            <bounce><restitution_coefficient>0.02</restitution_coefficient></bounce>
+        </surface>
+        </collision>
+        <collision name="u8_col_fr">
+        <pose>0.150 0.150 0 0 0 0</pose>
+        <geometry><box><size>0.30 0.30 0.14</size></box></geometry>
+        <surface>
+            <friction><ode><mu>0.25</mu><mu2>0.25</mu2></ode></friction>
+            <bounce><restitution_coefficient>0.02</restitution_coefficient></bounce>
+        </surface>
+        </collision>
+        <visual name="u8_hull_vis">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.30352 0.33358 -0.28834 1.5707963 0 0</pose>
+        <geometry>
+            <mesh>
+            <uri>file:///home/pentsinh/usv_demo/swam/Boat_FloatForm_v9_light.STL</uri>
+            <scale>0.0026132 0.0026132 0.0026132</scale>
+            </mesh>
+        </geometry>
+        <material><ambient>0.52 0.66 0.22 1</ambient><diffuse>0.52 0.66 0.22 1</diffuse></material>
+        </visual>
+        <visual name="u8_mag_px_l">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.302 0.160 0.010 0 0 0</pose>
+        <geometry><box><size>0.012 0.060 0.045</size></box></geometry>
+        <material><ambient>0.80 0.12 0.14 1</ambient><diffuse>0.80 0.12 0.14 1</diffuse></material>
+        </visual>
+        <visual name="u8_mag_px_r">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.302 -0.160 0.010 0 0 0</pose>
+        <geometry><box><size>0.012 0.060 0.045</size></box></geometry>
+        <material><ambient>0.80 0.12 0.14 1</ambient><diffuse>0.80 0.12 0.14 1</diffuse></material>
+        </visual>
+        <visual name="u8_mag_nx_l">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.302 0.160 0.010 0 0 0</pose>
+        <geometry><box><size>0.012 0.060 0.045</size></box></geometry>
+        <material><ambient>0.80 0.12 0.14 1</ambient><diffuse>0.80 0.12 0.14 1</diffuse></material>
+        </visual>
+        <visual name="u8_mag_nx_r">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.302 -0.160 0.010 0 0 0</pose>
+        <geometry><box><size>0.012 0.060 0.045</size></box></geometry>
+        <material><ambient>0.80 0.12 0.14 1</ambient><diffuse>0.80 0.12 0.14 1</diffuse></material>
+        </visual>
+        <visual name="u8_mag_py_f">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.160 0.302 0.010 0 0 0</pose>
+        <geometry><box><size>0.060 0.012 0.045</size></box></geometry>
+        <material><ambient>0.80 0.12 0.14 1</ambient><diffuse>0.80 0.12 0.14 1</diffuse></material>
+        </visual>
+        <visual name="u8_mag_py_b">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.160 0.302 0.010 0 0 0</pose>
+        <geometry><box><size>0.060 0.012 0.045</size></box></geometry>
+        <material><ambient>0.80 0.12 0.14 1</ambient><diffuse>0.80 0.12 0.14 1</diffuse></material>
+        </visual>
+        <visual name="u8_mag_ny_f">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.160 -0.302 0.010 0 0 0</pose>
+        <geometry><box><size>0.060 0.012 0.045</size></box></geometry>
+        <material><ambient>0.80 0.12 0.14 1</ambient><diffuse>0.80 0.12 0.14 1</diffuse></material>
+        </visual>
+        <visual name="u8_mag_ny_b">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.160 -0.302 0.010 0 0 0</pose>
+        <geometry><box><size>0.060 0.012 0.045</size></box></geometry>
+        <material><ambient>0.80 0.12 0.14 1</ambient><diffuse>0.80 0.12 0.14 1</diffuse></material>
+        </visual>
+        <visual name="u8_post_0">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.230 0.230 0.1340 0 0 0</pose>
+        <geometry><cylinder><radius>0.010</radius><length>0.1280</length></cylinder></geometry>
+        <material><ambient>0.25 0.27 0.30 1</ambient><diffuse>0.25 0.27 0.30 1</diffuse></material>
+        </visual>
+        <visual name="u8_post_1">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.230 -0.230 0.1340 0 0 0</pose>
+        <geometry><cylinder><radius>0.010</radius><length>0.1280</length></cylinder></geometry>
+        <material><ambient>0.25 0.27 0.30 1</ambient><diffuse>0.25 0.27 0.30 1</diffuse></material>
+        </visual>
+        <visual name="u8_post_2">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.230 -0.230 0.1340 0 0 0</pose>
+        <geometry><cylinder><radius>0.010</radius><length>0.1280</length></cylinder></geometry>
+        <material><ambient>0.25 0.27 0.30 1</ambient><diffuse>0.25 0.27 0.30 1</diffuse></material>
+        </visual>
+        <visual name="u8_post_3">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.230 0.230 0.1340 0 0 0</pose>
+        <geometry><cylinder><radius>0.010</radius><length>0.1280</length></cylinder></geometry>
+        <material><ambient>0.25 0.27 0.30 1</ambient><diffuse>0.25 0.27 0.30 1</diffuse></material>
+        </visual>
+        <visual name="u8_marker_bg">
+        <cast_shadows>false</cast_shadows>
+        <pose>0 0 0.1980 0 0 0</pose>
+        <geometry><box><size>0.5400 0.5400 0.004</size></box></geometry>
+        <material><ambient>0.96 0.96 0.96 1</ambient><diffuse>0.96 0.96 0.96 1</diffuse></material>
+        </visual>
+        <visual name="u8_m8_0">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.1917 0.1917 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u8_m8_1">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.1917 0.1150 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u8_m8_2">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.1917 0.0383 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u8_m8_3">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.1917 -0.0383 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u8_m8_4">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.1917 -0.1150 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u8_m8_5">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.1917 -0.1917 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u8_m8_6">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.1150 0.1917 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u8_m8_7">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.1150 -0.1917 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u8_m8_8">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.0383 0.1917 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u8_m8_9">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.0383 -0.1150 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u8_m8_10">
+        <cast_shadows>false</cast_shadows>
+        <pose>0.0383 -0.1917 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u8_m8_11">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.0383 0.1917 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u8_m8_12">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.0383 -0.0383 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u8_m8_13">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.0383 -0.1917 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u8_m8_14">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.1150 0.1917 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u8_m8_15">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.1150 0.0383 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u8_m8_16">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.1150 -0.1150 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u8_m8_17">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.1150 -0.1917 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u8_m8_18">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.1917 0.1917 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u8_m8_19">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.1917 0.1150 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u8_m8_20">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.1917 0.0383 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u8_m8_21">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.1917 -0.0383 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u8_m8_22">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.1917 -0.1150 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+        <visual name="u8_m8_23">
+        <cast_shadows>false</cast_shadows>
+        <pose>-0.1917 -0.1917 0.2010 0 0 0</pose>
+        <geometry><box><size>0.0772 0.0772 0.002</size></box></geometry>
+        <material><ambient>0.02 0.02 0.02 1</ambient><diffuse>0.02 0.02 0.02 1</diffuse></material>
+        </visual>
+    </link>
+      <link name="u8_thr_left_link">
+        <pose>0.000 0.180 -0.090 0 0 0</pose>
+        <inertial>
+        <mass>0.08</mass>
+        <inertia><ixx>0.0002</ixx><iyy>0.0002</iyy><izz>0.0002</izz></inertia>
+        </inertial>
+        <visual name="u8_thr_left_link_vis">
+        <cast_shadows>false</cast_shadows>
+        <pose>0 0 0 0 1.5708 0</pose>
+        <geometry><cylinder><radius>0.026</radius><length>0.06</length></cylinder></geometry>
+        <material><ambient>0.12 0.12 0.14 1</ambient><diffuse>0.12 0.12 0.14 1</diffuse></material>
+        </visual>
+    </link>
+    <joint name="u8_thr_left_joint" type="revolute">
+        <parent>base_link</parent>
+        <child>u8_thr_left_link</child>
+        <axis>
+        <xyz>1 0 0</xyz>
+        <limit><lower>-1e16</lower><upper>1e16</upper></limit>
+        </axis>
+    </joint>
+      <link name="u8_thr_right_link">
+        <pose>0.000 -0.180 -0.090 0 0 0</pose>
+        <inertial>
+        <mass>0.08</mass>
+        <inertia><ixx>0.0002</ixx><iyy>0.0002</iyy><izz>0.0002</izz></inertia>
+        </inertial>
+        <visual name="u8_thr_right_link_vis">
+        <cast_shadows>false</cast_shadows>
+        <pose>0 0 0 0 1.5708 0</pose>
+        <geometry><cylinder><radius>0.026</radius><length>0.06</length></cylinder></geometry>
+        <material><ambient>0.12 0.12 0.14 1</ambient><diffuse>0.12 0.12 0.14 1</diffuse></material>
+        </visual>
+    </link>
+    <joint name="u8_thr_right_joint" type="revolute">
+        <parent>base_link</parent>
+        <child>u8_thr_right_link</child>
+        <axis>
+        <xyz>1 0 0</xyz>
+        <limit><lower>-1e16</lower><upper>1e16</upper></limit>
+        </axis>
+    </joint>
+      <link name="u8_thr_front_link">
+        <pose>0.180 0.000 -0.090 0 0 0</pose>
+        <inertial>
+        <mass>0.08</mass>
+        <inertia><ixx>0.0002</ixx><iyy>0.0002</iyy><izz>0.0002</izz></inertia>
+        </inertial>
+        <visual name="u8_thr_front_link_vis">
+        <cast_shadows>false</cast_shadows>
+        <pose>0 0 0 1.5708 0 0</pose>
+        <geometry><cylinder><radius>0.026</radius><length>0.06</length></cylinder></geometry>
+        <material><ambient>0.12 0.12 0.14 1</ambient><diffuse>0.12 0.12 0.14 1</diffuse></material>
+        </visual>
+    </link>
+    <joint name="u8_thr_front_joint" type="revolute">
+        <parent>base_link</parent>
+        <child>u8_thr_front_link</child>
+        <axis>
+        <xyz>0 1 0</xyz>
+        <limit><lower>-1e16</lower><upper>1e16</upper></limit>
+        </axis>
+    </joint>
+      <link name="u8_thr_rear_link">
+        <pose>-0.180 0.000 -0.090 0 0 0</pose>
+        <inertial>
+        <mass>0.08</mass>
+        <inertia><ixx>0.0002</ixx><iyy>0.0002</iyy><izz>0.0002</izz></inertia>
+        </inertial>
+        <visual name="u8_thr_rear_link_vis">
+        <cast_shadows>false</cast_shadows>
+        <pose>0 0 0 1.5708 0 0</pose>
+        <geometry><cylinder><radius>0.026</radius><length>0.06</length></cylinder></geometry>
+        <material><ambient>0.12 0.12 0.14 1</ambient><diffuse>0.12 0.12 0.14 1</diffuse></material>
+        </visual>
+    </link>
+    <joint name="u8_thr_rear_joint" type="revolute">
+        <parent>base_link</parent>
+        <child>u8_thr_rear_link</child>
+        <axis>
+        <xyz>0 1 0</xyz>
+        <limit><lower>-1e16</lower><upper>1e16</upper></limit>
+        </axis>
+    </joint>
+    <plugin filename="gz-sim-hydrodynamics-system"
+            name="gz::sim::systems::Hydrodynamics">
+        <link_name>base_link</link_name>
+        <xU>-10.0</xU><yV>-10.0</yV><zW>-40.0</zW>
+        <kP>-22.0</kP><mQ>-22.0</mQ><nR>-5.5</nR>
+        <xUabsU>-8.0</xUabsU><yVabsV>-8.0</yVabsV><zWabsW>-30.0</zWabsW>
+        <kPabsP>-15.0</kPabsP><mQabsQ>-15.0</mQabsQ><nRabsR>-4.0</nRabsR>
+    </plugin>
+      <plugin filename="gz-sim-thruster-system"
+            name="gz::sim::systems::Thruster">
+        <namespace>swarm</namespace>
+        <joint_name>u8_thr_left_joint</joint_name>
+        <topic>usv_8/thruster_left</topic>
+        <use_angvel_cmd>false</use_angvel_cmd>
+        <velocity_control>true</velocity_control>
+        <fluid_density>1000</fluid_density>
+        <propeller_diameter>0.08</propeller_diameter>
+    </plugin>
+      <plugin filename="gz-sim-thruster-system"
+            name="gz::sim::systems::Thruster">
+        <namespace>swarm</namespace>
+        <joint_name>u8_thr_right_joint</joint_name>
+        <topic>usv_8/thruster_right</topic>
+        <use_angvel_cmd>false</use_angvel_cmd>
+        <velocity_control>true</velocity_control>
+        <fluid_density>1000</fluid_density>
+        <propeller_diameter>0.08</propeller_diameter>
+    </plugin>
+      <plugin filename="gz-sim-thruster-system"
+            name="gz::sim::systems::Thruster">
+        <namespace>swarm</namespace>
+        <joint_name>u8_thr_front_joint</joint_name>
+        <topic>usv_8/thruster_front</topic>
+        <use_angvel_cmd>false</use_angvel_cmd>
+        <velocity_control>true</velocity_control>
+        <fluid_density>1000</fluid_density>
+        <propeller_diameter>0.08</propeller_diameter>
+    </plugin>
+      <plugin filename="gz-sim-thruster-system"
+            name="gz::sim::systems::Thruster">
+        <namespace>swarm</namespace>
+        <joint_name>u8_thr_rear_joint</joint_name>
+        <topic>usv_8/thruster_rear</topic>
+        <use_angvel_cmd>false</use_angvel_cmd>
+        <velocity_control>true</velocity_control>
+        <fluid_density>1000</fluid_density>
+        <propeller_diameter>0.08</propeller_diameter>
+    </plugin>
+    <plugin filename="gz-sim-odometry-publisher-system"
+            name="gz::sim::systems::OdometryPublisher">
+        <odom_frame>world</odom_frame>
+        <robot_base_frame>usv_8/base_link</robot_base_frame>
+        <odom_topic>/swarm/usv_8/gt_odom</odom_topic>
+        <odom_publish_frequency>50</odom_publish_frequency>
+        <dimensions>3</dimensions>
+    </plugin>
+    </model>
+</world>
+</sdf>
